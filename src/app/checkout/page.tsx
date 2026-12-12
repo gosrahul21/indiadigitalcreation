@@ -6,6 +6,14 @@ import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import {
+  COUNTRY_OPTIONS,
+  convertInrToUsd,
+  formatMoney,
+  getCurrencyForGateway,
+  getGatewayForCountry,
+} from "@/lib/pricing";
+import { trackMetaEvent } from "@/lib/metaPixel";
 
 interface Product {
   id: string;
@@ -29,6 +37,21 @@ function CheckoutContent() {
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [country, setCountry] = useState("IN");
+  const [countryDetected, setCountryDetected] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/geo")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.country) {
+          const exists = COUNTRY_OPTIONS.some((c) => c.code === data.country);
+          setCountry(exists ? data.country : "OTHER");
+          setCountryDetected(Boolean(data.detected));
+        }
+      })
+      .catch(() => null);
+  }, []);
 
   useEffect(() => {
     if (session?.user) {
@@ -54,15 +77,37 @@ function CheckoutContent() {
       .finally(() => setLoadingProduct(false));
   }, [productSlug]);
 
+  const gateway = getGatewayForCountry(country);
+  const currency = getCurrencyForGateway(gateway);
+  const isIndia = gateway === "cashfree";
+
+  const inrPrice = product ? product.price : 299.0;
+  const price = isIndia ? inrPrice : convertInrToUsd(inrPrice);
+  const originalPrice = isIndia
+    ? Math.round(inrPrice * 1.5)
+    : Number((price * 1.5).toFixed(2));
+  const discountAmount = isIndia
+    ? originalPrice - price
+    : Number((originalPrice - price).toFixed(2));
+
   const handlePayment = async () => {
     if (!session?.user?.email && !email) {
       alert("Please provide an email address for license delivery.");
       return;
     }
-    if (!phone || phone.length !== 10) {
-      alert("Please provide a valid 10-digit phone number.");
+    if (isIndia && (!phone || phone.length !== 10)) {
+      alert("Please provide a valid 10-digit mobile number.");
       return;
     }
+
+    trackMetaEvent("InitiateCheckout", {
+      content_ids: product ? [product.id] : [],
+      content_name: product?.title || "Digital Product",
+      content_type: "product",
+      value: price,
+      currency,
+      num_items: 1,
+    });
 
     setLoading(true);
     try {
@@ -72,18 +117,24 @@ function CheckoutContent() {
         body: JSON.stringify({
           customer_email: session?.user?.email || email,
           customer_name: session?.user?.name || name || "Customer",
-          customer_phone: phone,
-          order_amount: product ? product.price : 299.00,
-          product_id: product?.id
+          customer_phone: phone || undefined,
+          order_amount: inrPrice,
+          product_id: product?.id,
+          country,
         }),
       });
       const data = await res.json();
-      if (data.payment_session_id) {
-        const mode = process.env.NEXT_PUBLIC_CASHFREE_ENV || (process.env.NODE_ENV === "production" ? "production" : "sandbox");
+      if (data.gateway === "dodo" && data.checkout_url) {
+        window.location.href = data.checkout_url;
+      } else if (data.payment_session_id) {
+        const mode =
+          data.cashfree_mode ||
+          process.env.NEXT_PUBLIC_CASHFREE_ENV ||
+          (process.env.NODE_ENV === "production" ? "production" : "sandbox");
         const cashfree = await load({ mode: mode as any });
         cashfree.checkout({ paymentSessionId: data.payment_session_id });
       } else {
-        alert("Payment initialization failed");
+        alert(data.error || "Payment initialization failed");
       }
     } catch (e) {
       console.error(e);
@@ -94,9 +145,6 @@ function CheckoutContent() {
   };
 
   const coverImage = product?.coverImage || product?.galleryImages[0] || 'https://via.placeholder.com/200x300?text=No+Cover';
-  const price = product ? product.price : 299.00;
-  const originalPrice = Math.round(price * 1.5);
-  const discountAmount = originalPrice - price;
 
   return (
     <div className="flex flex-col w-full max-w-7xl mx-auto space-y-space-3xl">
@@ -137,18 +185,18 @@ function CheckoutContent() {
                   <span className="material-symbols-outlined text-surface-tint text-3xl">verified_user</span>
                 </div>
                 <div className="flex flex-col space-y-space-3xs">
-                  <label className="font-label-sm text-label-sm uppercase text-text-muted" htmlFor="cust-phone-auth">Phone Number</label>
+                  <label className="font-label-sm text-label-sm uppercase text-text-muted" htmlFor="cust-phone-auth">
+                    Phone Number {isIndia ? "(10-digit Indian mobile)" : "(Optional)"}
+                  </label>
                   <input 
-                    onChange={e => setPhone(e.target.value.replace(/\D/g, ''))} 
+                    onChange={e => setPhone(isIndia ? e.target.value.replace(/\D/g, '') : e.target.value)} 
                     value={phone} 
                     className="w-full bg-surface-container-lowest text-text-editorial px-space-md py-space-sm font-body-md text-body-md outline-none focus:ring-1 focus:ring-surface-tint transition-all" 
                     id="cust-phone-auth" 
-                    placeholder="10-digit mobile number" 
-                    required 
+                    placeholder={isIndia ? "10-digit mobile number" : "+1 555 123 4567"} 
+                    required={isIndia}
                     type="tel" 
-                    pattern="[0-9]{10}"
-                    maxLength={10}
-                    minLength={10}
+                    maxLength={isIndia ? 10 : 20}
                   />
                 </div>
               </div>
@@ -177,18 +225,18 @@ function CheckoutContent() {
                     <input onChange={e => setName(e.target.value)} value={name} className="w-full bg-surface-container-lowest text-text-editorial px-space-md py-space-sm font-body-md text-body-md outline-none focus:ring-1 focus:ring-surface-tint transition-all" id="cust-name" placeholder="First &amp; Last Name" required type="text" />
                   </div>
                   <div className="flex flex-col space-y-space-3xs md:col-span-1">
-                    <label className="font-label-sm text-label-sm uppercase text-text-muted" htmlFor="cust-phone-guest">Phone Number</label>
+                    <label className="font-label-sm text-label-sm uppercase text-text-muted" htmlFor="cust-phone-guest">
+                      Phone Number {isIndia ? "" : "(Optional)"}
+                    </label>
                     <input 
-                      onChange={e => setPhone(e.target.value.replace(/\D/g, ''))} 
+                      onChange={e => setPhone(isIndia ? e.target.value.replace(/\D/g, '') : e.target.value)} 
                       value={phone} 
                       className="w-full bg-surface-container-lowest text-text-editorial px-space-md py-space-sm font-body-md text-body-md outline-none focus:ring-1 focus:ring-surface-tint transition-all" 
                       id="cust-phone-guest" 
-                      placeholder="10-digit mobile number" 
-                      required 
+                      placeholder={isIndia ? "10-digit mobile number" : "+1 555 123 4567"} 
+                      required={isIndia}
                       type="tel" 
-                      pattern="[0-9]{10}"
-                      maxLength={10}
-                      minLength={10}
+                      maxLength={isIndia ? 10 : 20}
                     />
                   </div>
                 </div>
@@ -196,25 +244,51 @@ function CheckoutContent() {
             )}
           </fieldset>
 
-          {/* STEP 2: PAYMENT METHOD SELECTION */}
+          {/* STEP 2: COUNTRY & PAYMENT METHOD SELECTION */}
           <fieldset className="flex flex-col space-y-space-md pt-space-xs border-0 p-0 m-0">
             <legend className="flex items-center justify-between w-full pb-space-xs">
               <span className="font-label-lg text-label-lg uppercase text-text-editorial tracking-wider pt-4 flex items-center gap-space-xs">
                 <span className="w-5 h-5 flex items-center justify-center bg-surface-canvas text-surface-tint font-label-sm text-label-sm">02</span>
-                Payment Gateway
+                Billing Country &amp; Gateway
               </span>
-              <span className="flex items-center gap-1 font-label-sm text-label-sm text-surface-tint uppercase">
-                {/* <span className="material-symbols-outlined text-sm">lock</span> 256-Bit SSL Encrypted */}
+              <span className="flex items-center gap-1 font-label-sm text-label-sm text-surface-tint uppercase pt-4">
+                {countryDetected ? "Auto-detected" : "Select region"}
               </span>
             </legend>
+
+            <div className="flex flex-col space-y-space-3xs">
+              <label className="font-label-sm text-label-sm uppercase text-text-muted" htmlFor="billing-country">
+                Country / Region
+              </label>
+              <select
+                id="billing-country"
+                value={country}
+                onChange={(e) => setCountry(e.target.value)}
+                className="w-full bg-surface-container-lowest text-text-editorial px-space-md py-space-sm font-body-md text-body-md outline-none focus:ring-1 focus:ring-surface-tint transition-all border border-border-subtle"
+              >
+                {COUNTRY_OPTIONS.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.name} ({c.code === "IN" ? "INR · Cashfree UPI & Cards" : "USD · Dodo Global Checkout"})
+                  </option>
+                ))}
+              </select>
+            </div>
             
             <div className="bg-surface-container-lowest p-space-md flex flex-col md:flex-row items-center gap-space-md border border-border-subtle">
               <div className="w-16 h-16 bg-surface-canvas p-2 flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-surface-tint text-4xl">payments</span>
+                <span className="material-symbols-outlined text-surface-tint text-4xl">
+                  {isIndia ? "payments" : "public"}
+                </span>
               </div>
               <div className="flex flex-col space-y-space-2xs w-full">
-                <span className="font-headline-sm text-headline-sm text-text-editorial">Cashfree Secured Checkout</span>
-                <span className="font-body-sm text-body-sm text-text-muted">Supports UPI (GPay/PhonePe), Credit/Debit Cards, NetBanking, and Wallets.</span>
+                <span className="font-headline-sm text-headline-sm text-text-editorial">
+                  {isIndia ? "Cashfree Secured Checkout (INR)" : "Dodo Payments Global Checkout (USD)"}
+                </span>
+                <span className="font-body-sm text-body-sm text-text-muted">
+                  {isIndia
+                    ? "Supports UPI (GPay/PhonePe), Indian Credit/Debit Cards, NetBanking, and Wallets."
+                    : "Supports International Credit/Debit Cards, Apple Pay, Google Pay, and PayPal with localized tax handling."}
+                </span>
               </div>
             </div>
           </fieldset>
@@ -228,7 +302,7 @@ function CheckoutContent() {
             >
               <span className="flex items-center gap-space-xs">
                 <span className="material-symbols-outlined text-lg">{loading ? 'hourglass_empty' : 'bolt'}</span>
-                {loading ? 'Processing payment...' : `Pay ₹${price}`}
+                {loading ? 'Processing payment...' : `Pay ${formatMoney(price, currency)}`}
               </span>
               <span className="group-hover:translate-x-1 transition-transform">→</span>
             </button>
@@ -271,8 +345,8 @@ function CheckoutContent() {
                     </p>
                   </div>
                   <div className="mt-space-md flex items-baseline gap-space-xs">
-                    <span className="font-headline-md text-headline-md text-text-editorial font-bold">₹{price}</span>
-                    <span className="font-body-sm text-body-sm text-text-muted line-through">₹{originalPrice}</span>
+                    <span className="font-headline-md text-headline-md text-text-editorial font-bold">{formatMoney(price, currency)}</span>
+                    <span className="font-body-sm text-body-sm text-text-muted line-through">{formatMoney(originalPrice, currency)}</span>
                   </div>
                 </div>
               </div>
@@ -285,22 +359,22 @@ function CheckoutContent() {
               </div>
               <div className="flex justify-between font-body-sm text-body-sm text-text-muted">
                 <span>Original Price (MRP)</span>
-                <span>₹{originalPrice}</span>
+                <span>{formatMoney(originalPrice, currency)}</span>
               </div>
               <div className="flex justify-between font-body-sm text-body-sm text-surface-tint">
                 <span>Discount</span>
-                <span>-₹{discountAmount}</span>
+                <span>-{formatMoney(discountAmount, currency)}</span>
               </div>
               <div className="flex justify-between font-body-sm text-body-sm text-text-muted">
                 <span>GST / Tax</span>
-                <span>Included</span>
+                <span>{isIndia ? "Included" : "Calculated at checkout"}</span>
               </div>
               <div className="pt-space-xs border-t border-border-subtle flex justify-between items-baseline">
                 <div className="flex flex-col shrink-0">
                   <span className="font-label-lg text-label-lg uppercase text-text-editorial font-bold">Total</span>
-                  <span className="font-label-sm text-[10px] uppercase text-text-muted">Payable (INR)</span>
+                  <span className="font-label-sm text-[10px] uppercase text-text-muted">Payable ({currency})</span>
                 </div>
-                <span className="font-display-hero text-headline-md md:text-headline-lg lg:text-display-hero-mobile text-surface-tint font-bold shrink overflow-hidden text-ellipsis text-right leading-none">₹{price}</span>
+                <span className="font-display-hero text-headline-md md:text-headline-lg lg:text-display-hero-mobile text-surface-tint font-bold shrink overflow-hidden text-ellipsis text-right leading-none">{formatMoney(price, currency)}</span>
               </div>
             </div>
           </div>

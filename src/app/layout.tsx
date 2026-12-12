@@ -3,6 +3,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { NextAuthProvider } from "@/components/NextAuthProvider";
 import { CartProvider } from "@/components/CartContext";
+import MetaPixel from "@/components/MetaPixel";
 import NextTopLoader from 'nextjs-toploader';
 
 export const metadata: Metadata = {
@@ -26,6 +27,7 @@ export default function RootLayout({
       </head>
       <body className="bg-surface font-body-md text-on-surface antialiased selection:bg-primary-container selection:text-on-primary-fixed min-h-screen flex flex-col">
         <NextTopLoader color="#FF6B35" showSpinner={false} height={3} shadow="0 0 10px #FF6B35,0 0 5px #FF6B35" />
+        <MetaPixel />
         <NextAuthProvider>
           <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
             <CartProvider>

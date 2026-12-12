@@ -4,6 +4,7 @@ import { useCart } from "@/components/CartContext";
 import { Product } from "@prisma/client";
 import Link from "next/link";
 import { useState } from "react";
+import { trackMetaEvent } from "@/lib/metaPixel";
 
 export default function AddToCartButton({ product }: { product: any }) {
   const { addToCart, items } = useCart();
@@ -18,6 +19,13 @@ export default function AddToCartButton({ product }: { product: any }) {
       title: product.title,
       price: product.price,
       coverImage: product.coverImage || product.galleryImages?.[0],
+    });
+    trackMetaEvent("AddToCart", {
+      content_ids: [product.id],
+      content_name: product.title,
+      content_type: "product",
+      value: product.price,
+      currency: "INR",
     });
     setAdded(true);
   };

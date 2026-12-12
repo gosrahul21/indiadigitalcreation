@@ -28,12 +28,17 @@ function RetryContent() {
       });
       const data = await res.json();
       
-      if (data.payment_session_id) {
-        const mode = process.env.NEXT_PUBLIC_CASHFREE_ENV || (process.env.NODE_ENV === "production" ? "production" : "sandbox");
+      if (data.gateway === "dodo" && data.checkout_url) {
+        window.location.href = data.checkout_url;
+      } else if (data.payment_session_id) {
+        const mode =
+          data.cashfree_mode ||
+          process.env.NEXT_PUBLIC_CASHFREE_ENV ||
+          (process.env.NODE_ENV === "production" ? "production" : "sandbox");
         const cashfree = await load({ mode: mode as any });
         cashfree.checkout({ paymentSessionId: data.payment_session_id });
       } else {
-        setError("Failed to initialize retry session. Please try again.");
+        setError(data.error || "Failed to initialize retry session. Please try again.");
       }
     } catch (e) {
       console.error(e);

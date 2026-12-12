@@ -1,98 +1,211 @@
-import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { getGatewayForCountry } from "@/lib/pricing";
+import {
+  createDodoCheckoutSession,
+  resolveBaseUrl,
+  resolveDodoProduct,
+} from "@/lib/dodo";
 
 export async function POST(req: Request) {
   try {
     const session = await getServerSession(authOptions);
     const body = await req.json();
 
-    const { customer_email, customer_name, customer_phone, order_amount, product_id } = body;
+    const {
+      customer_email,
+      customer_name,
+      customer_phone,
+      order_amount,
+      product_id,
+      country,
+    } = body;
 
-    let orderUserId = (session?.user as any)?.id || undefined;
-    
-    // If no active session but email is provided, try to find or create a user
+    const gateway = getGatewayForCountry(country);
+
+    const product = product_id
+      ? await prisma.product.findUnique({ where: { id: product_id } })
+      : null;
+
+    if (product_id && !product) {
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    }
+
+    const inrAmount = product
+      ? product.price
+      : Number(order_amount) > 0
+      ? Number(order_amount)
+      : 299.0;
+
+    const customerEmail =
+      customer_email || session?.user?.email || "customer@example.com";
+    const customerName = customer_name || session?.user?.name || "Customer";
+
+    let orderUserId = (session?.user as { id?: string } | undefined)?.id;
     if (!orderUserId && customer_email) {
       let existingUser = await prisma.user.findUnique({
-        where: { email: customer_email }
+        where: { email: customer_email },
       });
-      
+
       if (!existingUser) {
         existingUser = await prisma.user.create({
           data: {
             email: customer_email,
-            name: customer_name || 'Guest User',
-            emailVerified: null // Verified false
-          }
+            name: customerName || "Guest User",
+            emailVerified: null,
+          },
         });
       }
       orderUserId = existingUser.id;
     }
 
-    // Save PENDING order in database first
+    const dodoInfo =
+      gateway === "dodo"
+        ? resolveDodoProduct(product?.slug || product?.id, inrAmount)
+        : null;
+    const chargedAmount =
+      gateway === "dodo" && dodoInfo ? dodoInfo.usdPrice : inrAmount;
+
     const dbOrder = await prisma.order.create({
       data: {
         userId: orderUserId,
-        customerEmail: customer_email || (session?.user?.email) || null,
-        customerName: customer_name || (session?.user?.name) || null,
+        customerEmail: customer_email || session?.user?.email || null,
+        customerName: customer_name || session?.user?.name || null,
         customerPhone: customer_phone || null,
-        totalAmount: order_amount || 299.00,
-        status: 'PENDING',
-        orderItems: product_id ? {
-          create: [
-            {
-              productId: product_id,
-              price: order_amount || 299.00
+        totalAmount: chargedAmount,
+        status: "PENDING",
+        orderItems: product
+          ? {
+              create: [
+                {
+                  productId: product.id,
+                  price: chargedAmount,
+                },
+              ],
             }
-          ]
-        } : undefined
-      }
+          : undefined,
+      },
     });
 
-    // Determine the base URL for the return redirect
-    const baseUrl = process.env.NEXTAUTH_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3001');
-    console.log({webhookUrl: baseUrl})
+    const baseUrl = resolveBaseUrl(req);
+
+    if (gateway === "dodo") {
+      if (!dodoInfo?.productId) {
+        return NextResponse.json(
+          {
+            error:
+              "Dodo Payments product is not configured (set DODO_PAYMENTS_PRODUCT_ID or DODO_PRODUCT_MAP).",
+          },
+          { status: 500 }
+        );
+      }
+
+      const dodoSession = await createDodoCheckoutSession({
+        orderId: dbOrder.id,
+        dodoProductId: dodoInfo.productId,
+        usdAmount: chargedAmount,
+        customerEmail,
+        customerName,
+        customerPhone: customer_phone,
+        countryCode: country,
+        returnUrl: `${baseUrl}/checkout/success?order_id=${dbOrder.id}&gateway=dodo`,
+      });
+
+      await prisma.transaction.create({
+        data: {
+          orderId: dbOrder.id,
+          paymentSessionId: dodoSession.session_id,
+          status: "PENDING",
+          paymentMethod: "DODO_PAYMENTS",
+          amount: chargedAmount,
+        },
+      });
+
+      return NextResponse.json({
+        gateway: "dodo",
+        order_id: dbOrder.id,
+        currency: "USD",
+        amount: chargedAmount,
+        session_id: dodoSession.session_id,
+        checkout_url: dodoSession.checkout_url,
+      });
+    }
+
     const options = {
-      method: 'POST',
+      method: "POST",
       headers: {
-        accept: 'application/json',
-        'content-type': 'application/json',
-        'x-api-version': '2023-08-01',
-        'x-client-id': process.env.CASHFREE_APP_ID || '',
-        'x-client-secret': process.env.CASHFREE_SECRET_KEY || ''
+        accept: "application/json",
+        "content-type": "application/json",
+        "x-api-version": "2023-08-01",
+        "x-client-id": process.env.CASHFREE_APP_ID || "",
+        "x-client-secret": process.env.CASHFREE_SECRET_KEY || "",
       },
       body: JSON.stringify({
         order_id: dbOrder.id,
         customer_details: {
-          customer_id: orderUserId || 'cust_' + Date.now(),
-          customer_phone: customer_phone || '9999999999',
-          customer_name: customer_name || (session?.user?.name) || 'Customer',
-          customer_email: customer_email || (session?.user?.email) || 'customer@example.com'
+          customer_id: orderUserId || "cust_" + Date.now(),
+          customer_phone: customer_phone || "9999999999",
+          customer_name: customerName,
+          customer_email: customerEmail,
         },
         order_meta: {
-          return_url: `${baseUrl}/checkout/success?order_id={order_id}`,
-          notify_url: `${baseUrl}/api/webhooks/cashfree`
+          return_url: `${baseUrl}/checkout/success?order_id={order_id}&gateway=cashfree`,
+          notify_url: `${baseUrl}/api/webhooks/cashfree`,
         },
-        order_amount: order_amount || 299.00,
-        order_currency: 'INR'
-      })
+        order_amount: chargedAmount,
+        order_currency: "INR",
+      }),
     };
 
-    const defaultApiUrl = process.env.NODE_ENV === 'production' ? 'https://api.cashfree.com/pg' : 'https://sandbox.cashfree.com/pg';
+    const defaultApiUrl =
+      process.env.NODE_ENV === "production"
+        ? "https://api.cashfree.com/pg"
+        : "https://sandbox.cashfree.com/pg";
     const apiUrl = process.env.CASHFREE_API_URL || defaultApiUrl;
     const response = await fetch(`${apiUrl}/orders`, options);
-    
+
     if (!response.ok) {
       const err = await response.json();
-      console.error('Cashfree Order Error:', err);
-      return NextResponse.json({ error: 'Failed to create order', details: err }, { status: 500 });
+      console.error("Cashfree Order Error:", err);
+      return NextResponse.json(
+        { error: "Failed to create order", details: err },
+        { status: 500 }
+      );
     }
 
     const data = await response.json();
-    return NextResponse.json(data);
+
+    if (data.payment_session_id) {
+      await prisma.transaction
+        .create({
+          data: {
+            orderId: dbOrder.id,
+            paymentSessionId: data.payment_session_id,
+            status: "PENDING",
+            paymentMethod: "CASHFREE",
+            amount: chargedAmount,
+          },
+        })
+        .catch(() => null);
+    }
+
+    return NextResponse.json({
+      gateway: "cashfree",
+      cashfree_mode: apiUrl.includes("sandbox") ? "sandbox" : "production",
+      currency: "INR",
+      amount: chargedAmount,
+      ...data,
+    });
   } catch (error) {
-    console.error('Order creation failed:', error);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+    console.error("Order creation failed:", error);
+    return NextResponse.json(
+      {
+        error:
+          error instanceof Error ? error.message : "Internal Server Error",
+      },
+      { status: 500 }
+    );
   }
 }

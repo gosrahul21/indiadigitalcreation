@@ -7,6 +7,7 @@ import AddToCartButton from "./AddToCartButton";
 import Link from 'next/link';
 import StickyBuyBar from "./components/StickyBuyBar";
 import ProductHeroGallery from "./components/ProductHeroGallery";
+import ProductViewTracker from "@/components/ProductViewTracker";
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -32,6 +33,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   return (
     <>
       <Header />
+      <ProductViewTracker productId={product.id} productTitle={product.title} priceInr={product.price} />
       <main className="w-full pt-16 bg-surface min-h-screen">
         <div className="flex flex-col w-full bg-surface text-on-surface">
           {/*  BREADCRUMB & METADATA OVERLINE  */}

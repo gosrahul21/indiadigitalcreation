@@ -4,6 +4,7 @@ import { useEffect, useState, Suspense } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Link from "next/link";
+import { trackMetaEvent } from "@/lib/metaPixel";
 
 interface ProductAsset {
   id: string;
@@ -19,6 +20,8 @@ interface OrderData {
   orderId: string;
   status: string;
   totalAmount: number;
+  currency?: "INR" | "USD";
+  gateway?: "cashfree" | "dodo";
   products: ProductAsset[];
 }
 
@@ -50,6 +53,7 @@ function extractFilename(urlOrPath: string): string {
 function SuccessContent() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get("order_id") || "";
+  const paymentId = searchParams.get("payment_id") || "";
   
   const [orderData, setOrderData] = useState<OrderData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -64,14 +68,31 @@ function SuccessContent() {
 
     const checkOrderStatus = async () => {
       try {
-        const res = await fetch(`/api/orders?order_id=${encodeURIComponent(orderId)}`);
+        const params = new URLSearchParams({ order_id: orderId });
+        if (paymentId) params.set("payment_id", paymentId);
+        const res = await fetch(`/api/orders?${params.toString()}`);
         if (res.ok) {
-          const data = await res.json();
+          const data: OrderData = await res.json();
           if (isSubscribed && data) {
             setOrderData(data);
             
-            // Poll again if still PENDING
-            if (data.status === "PENDING") {
+            if (data.status === "PAID") {
+              const dedupeKey = `meta_purchase_${data.orderId}`;
+              if (typeof window !== "undefined" && !sessionStorage.getItem(dedupeKey)) {
+                trackMetaEvent(
+                  "Purchase",
+                  {
+                    value: data.totalAmount,
+                    currency: data.currency || "INR",
+                    content_ids: data.products.map((p) => p.id),
+                    content_type: "product",
+                    num_items: data.products.length || 1,
+                  },
+                  data.orderId
+                );
+                sessionStorage.setItem(dedupeKey, "1");
+              }
+            } else if (data.status === "PENDING") {
               setTimeout(checkOrderStatus, 3000);
             } else if (data.status === "FAILED") {
               window.location.href = `/checkout/retry?orderId=${encodeURIComponent(orderId)}`;
@@ -90,7 +111,7 @@ function SuccessContent() {
     return () => {
       isSubscribed = false;
     };
-  }, [orderId]);
+  }, [orderId, paymentId]);
 
   return (
     <div className="flex flex-col w-full max-w-7xl mx-auto space-y-space-3xl py-space-xl">
