@@ -1,7 +1,5 @@
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 import ProductDynamicSections from "./components/ProductDynamicSections";
 import AddToCartButton from "./AddToCartButton";
 import Link from "next/link";
@@ -47,34 +45,25 @@ export default async function ProductDetailPage({
 
   return (
     <>
-      <Header />
       <ProductViewTracker
         productId={product.id}
         productTitle={product.title}
         priceInr={product.price}
       />
-      <main className="w-full max-w-full overflow-x-clip pt-16 bg-surface min-h-screen">
+      <main className="w-full max-w-full overflow-x-clip bg-surface min-h-screen">
         <div className="flex flex-col w-full bg-surface text-on-surface">
-          {/* BREADCRUMB & METADATA OVERLINE */}
+          {/* DEDICATED OVERLINE BAR */}
           <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-margin-mobile lg:px-margin-desktop pt-space-md sm:pt-space-lg pb-space-xs sm:pb-space-sm flex flex-wrap items-center justify-between gap-space-xs font-label-sm text-label-sm uppercase tracking-widest text-text-muted">
-            <div className="flex items-center gap-space-2xs min-w-0">
-              <Link className="hover:text-primary transition-colors" href="/">
-                Catalogue
-              </Link>
-              <span>/</span>
-              <Link
-                className="hover:text-primary transition-colors"
-                href={
-                  product.category
-                    ? `/?category=${encodeURIComponent(product.category)}`
-                    : "/products"
-                }
-              >
-                {product.category || "Products"}
-              </Link>
-              <span>/</span>
+            <div className="flex items-center gap-space-xs min-w-0">
+              <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-surface-tint text-on-primary font-bold tracking-wider">
+                TML
+              </span>
+              <span className="text-text-editorial font-semibold truncate">
+                TrueMindLabs
+              </span>
+              <span>•</span>
               <span className="text-primary-container truncate">
-                Digital Download
+                Digital Edition
               </span>
             </div>
             <div className="hidden sm:flex items-center gap-space-md">
@@ -253,9 +242,25 @@ export default async function ProductDetailPage({
               formats: formats,
             }}
           />
+
+          <footer className="w-full bg-surface-deep border-t border-border-subtle py-space-lg">
+            <div className="max-w-[1440px] mx-auto px-4 sm:px-margin-mobile lg:px-margin-desktop flex flex-col sm:flex-row items-center justify-between gap-space-sm font-label-sm text-label-sm uppercase tracking-wider text-text-muted">
+              <div>© {new Date().getFullYear()} TrueMindLabs. All rights reserved.</div>
+              <div className="flex flex-wrap items-center gap-space-md">
+                <Link href="/refunds" className="hover:text-text-editorial transition-colors">
+                  Refunds &amp; Cancellations
+                </Link>
+                <Link href="/terms" className="hover:text-text-editorial transition-colors">
+                  Terms &amp; Conditions
+                </Link>
+                <Link href="/contact" className="hover:text-text-editorial transition-colors">
+                  Contact Support
+                </Link>
+              </div>
+            </div>
+          </footer>
         </div>
       </main>
-      <Footer />
     </>
   );
 }

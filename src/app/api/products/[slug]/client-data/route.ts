@@ -18,54 +18,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
       return NextResponse.json({ message: 'Product not found' }, { status: 404 });
     }
 
-    // Fetch related products (same category, excluding current)
-    let relatedProducts: any[] = [];
-    if (product.category) {
-      relatedProducts = await prisma.product.findMany({
-        where: {
-          category: product.category,
-          id: { not: product.id }
-        },
-        take: 3,
-        select: {
-          id: true,
-          slug: true,
-          title: true,
-          description: true,
-          price: true,
-          formats: true,
-          coverImage: true,
-          labels: true,
-        }
-      });
-    }
-
-    // If no related by category, just grab the most recent
-    if (relatedProducts.length === 0) {
-      relatedProducts = await prisma.product.findMany({
-        where: { id: { not: product.id } },
-        take: 3,
-        orderBy: { createdAt: 'desc' },
-        select: {
-          id: true,
-          slug: true,
-          title: true,
-          description: true,
-          price: true,
-          formats: true,
-          coverImage: true,
-          labels: true,
-        }
-      });
-    }
-
     return NextResponse.json({
       deliverables: product.deliverables || [],
       personas: product.personas || [],
       faqs: product.faqs || [],
       spreadImages: product.spreadImages || [],
       reviews: product.reviews || [],
-      relatedProducts: relatedProducts || []
     });
 
   } catch (error) {

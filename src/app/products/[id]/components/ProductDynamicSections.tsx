@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 
 interface DynamicData {
   deliverables: any[];
@@ -9,7 +8,6 @@ interface DynamicData {
   faqs: any[];
   spreadImages: any[];
   reviews: any[];
-  relatedProducts: any[];
 }
 
 export default function ProductDynamicSections({ productSlug }: { productSlug: string }) {
@@ -142,7 +140,7 @@ export default function ProductDynamicSections({ productSlug }: { productSlug: s
           <div className="max-w-[1440px] mx-auto px-margin-mobile lg:px-margin-desktop flex flex-col gap-space-2xl">
             <div>
               <span className="font-label-sm text-label-sm uppercase tracking-widest text-primary-container">Who Is This For?</span>
-              <h2 className="font-headline-lg text-headline-lg text-text-editorial mt-1">Made For Creative Professionals</h2>
+              <h2 className="font-headline-lg text-headline-lg text-text-editorial mt-1">Who Gets the Most Value</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-desktop">
               {data.personas.map((persona, idx) => (
@@ -261,56 +259,6 @@ export default function ProductDynamicSections({ productSlug }: { productSlug: s
           </div>
         </div>
       </section>
-
-      {/* SECTION 7: RELATED PRODUCTS */}
-      {data.relatedProducts && data.relatedProducts.length > 0 && (
-        <section className="w-full max-w-[1440px] mx-auto px-margin-mobile lg:px-margin-desktop py-space-3xl">
-          <div className="flex flex-col gap-space-2xl">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-space-md">
-              <div>
-                <span className="font-label-sm text-label-sm uppercase tracking-widest text-primary-container">You May Also Like</span>
-                <h2 className="font-headline-lg text-headline-lg text-text-editorial mt-1">Often Bought Together</h2>
-              </div>
-              <Link href="/products" className="font-label-md text-label-md uppercase tracking-wider text-primary-container hover:text-text-editorial transition-colors flex items-center gap-1">
-                <span>View Complete TrueMindLabs Library</span>
-                <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-              </Link>
-            </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-desktop">
-              {data.relatedProducts.map((p) => (
-                <div key={p.id} className="bg-surface-deep p-space-md flex flex-col justify-between group hover:-translate-y-1 transition-transform shadow-lg">
-                  <Link href={`/products/${p.slug}`} className="block space-y-space-md">
-                    <div className="relative w-full aspect-[4/3] bg-surface-canvas overflow-hidden">
-                      {p.coverImage ? (
-                        <img className="w-full h-full object-cover" src={p.coverImage} alt={p.title} />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-text-muted">No Image</div>
-                      )}
-                      {p.labels && p.labels.length > 0 && (
-                        <span className="absolute top-2 right-2 bg-surface-deep/90 text-primary-container font-label-sm text-[10px] px-2 py-0.5 uppercase">
-                          {p.labels[0]}
-                        </span>
-                      )}
-                    </div>
-                    <div>
-                      <h3 className="font-headline-sm text-headline-sm text-text-editorial group-hover:text-primary-container transition-colors">
-                        {p.title}
-                      </h3>
-                    </div>
-                  </Link>
-                  <div className="mt-space-md pt-space-sm flex items-center justify-between">
-                    <span className="font-headline-sm text-[20px] font-bold text-text-editorial">₹{p.price}</span>
-                    <Link href={`/checkout?slug=${p.slug}`} className="px-space-sm py-1.5 bg-surface-card hover:bg-primary-container hover:text-on-primary-fixed text-text-editorial font-label-sm text-label-sm uppercase transition-colors">
-                      Add to Order
-                    </Link>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
 
       {/* LIGHTBOX MODAL FOR ZOOM PREVIEW */}
       {zoomImage && (
