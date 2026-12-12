@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import {
+  COUNTRY_OPTIONS,
   convertInrToUsd,
   formatMoney,
   getCurrencyForGateway,
@@ -37,6 +38,7 @@ function CheckoutContent() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [country, setCountry] = useState("IN");
+  const [countryOptions, setCountryOptions] = useState(COUNTRY_OPTIONS);
   const [detectingRegion, setDetectingRegion] = useState(true);
 
   useEffect(() => {
@@ -44,7 +46,23 @@ function CheckoutContent() {
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data?.country) {
-          setCountry(data.country);
+          const code = String(data.country).toUpperCase();
+          const exists = COUNTRY_OPTIONS.some((c) => c.code === code);
+          if (!exists && /^[A-Z]{2}$/.test(code)) {
+            let label = code;
+            try {
+              const display = new Intl.DisplayNames(["en"], { type: "region" }).of(code);
+              if (display) label = display;
+            } catch {
+              // Fallback to ISO code if Intl.DisplayNames is unavailable
+            }
+            setCountryOptions([
+              COUNTRY_OPTIONS[0],
+              { code, name: label },
+              ...COUNTRY_OPTIONS.slice(1),
+            ]);
+          }
+          setCountry(exists || /^[A-Z]{2}$/.test(code) ? code : "OTHER");
         }
       })
       .catch(() => null)
@@ -242,17 +260,35 @@ function CheckoutContent() {
             )}
           </fieldset>
 
-          {/* STEP 2: PAYMENT METHOD (AUTO-DETECTED BY IP) */}
+          {/* STEP 2: BILLING COUNTRY & PAYMENT METHOD */}
           <fieldset className="flex flex-col space-y-space-md pt-space-xs border-0 p-0 m-0">
             <legend className="flex items-center justify-between w-full pb-space-xs">
               <span className="font-label-lg text-label-lg uppercase text-text-editorial tracking-wider pt-4 flex items-center gap-space-xs">
                 <span className="w-5 h-5 flex items-center justify-center bg-surface-canvas text-surface-tint font-label-sm text-label-sm">02</span>
-                Payment Gateway
+                Billing Country &amp; Payment
               </span>
               <span className="flex items-center gap-1 font-label-sm text-label-sm text-surface-tint uppercase pt-4">
-                {detectingRegion ? "Detecting region..." : `${country} • ${currency}`}
+                {detectingRegion ? "Detecting region..." : `${currency} Checkout`}
               </span>
             </legend>
+
+            <div className="flex flex-col space-y-space-3xs">
+              <label className="font-label-sm text-label-sm uppercase text-text-muted" htmlFor="billing-country">
+                Country / Region
+              </label>
+              <select
+                id="billing-country"
+                value={country}
+                onChange={(e) => setCountry(e.target.value)}
+                className="w-full bg-surface-container-lowest text-text-editorial px-space-md py-space-sm font-body-md text-body-md outline-none focus:ring-1 focus:ring-surface-tint transition-all border border-border-subtle"
+              >
+                {countryOptions.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
             
             <div className="bg-surface-container-lowest p-space-md flex flex-col md:flex-row items-center gap-space-md border border-border-subtle">
               <div className="w-16 h-16 bg-surface-canvas p-2 flex items-center justify-center shrink-0">
@@ -262,12 +298,12 @@ function CheckoutContent() {
               </div>
               <div className="flex flex-col space-y-space-2xs w-full">
                 <span className="font-headline-sm text-headline-sm text-text-editorial">
-                  {isIndia ? "Cashfree Secured Checkout (INR)" : "Dodo Payments Global Checkout (USD)"}
+                  {isIndia ? "Secured Indian Checkout (INR)" : "Global Secured Checkout (USD)"}
                 </span>
                 <span className="font-body-sm text-body-sm text-text-muted">
                   {isIndia
-                    ? "Supports UPI (GPay/PhonePe), Indian Credit/Debit Cards, NetBanking, and Wallets."
-                    : "Supports International Credit/Debit Cards, Apple Pay, Google Pay, and PayPal with localized tax handling."}
+                    ? "Supports UPI (GPay/PhonePe), Credit/Debit Cards, NetBanking, and Wallets."
+                    : "Supports International Credit/Debit Cards, Apple Pay, Google Pay, and PayPal."}
                 </span>
               </div>
             </div>
