@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { use } from "react";
 import JsonArrayEditor from "@/components/admin/JsonArrayEditor";
+import UpsellEditor, { UpsellFormItem } from "@/components/admin/UpsellEditor";
 
 export default function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -31,6 +32,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
   const [personas, setPersonas] = useState<any[]>([]);
   const [faqs, setFaqs] = useState<any[]>([]);
   const [spreadImages, setSpreadImages] = useState<any[]>([]);
+  const [upsells, setUpsells] = useState<UpsellFormItem[]>([]);
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -54,6 +56,18 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
           setPersonas(data.personas || []);
           setFaqs(data.faqs || []);
           setSpreadImages(data.spreadImages || []);
+          setUpsells(
+            Array.isArray(data.upsells)
+              ? data.upsells.map((u: any) => ({
+                  upsellProductId: u.upsellProductId || "",
+                  upsellPrice:
+                    u.upsellPrice !== null && u.upsellPrice !== undefined
+                      ? String(u.upsellPrice)
+                      : "",
+                  headline: u.headline || "",
+                }))
+              : []
+          );
         } else {
           alert("Product not found");
           router.push("/admin/products");
@@ -131,7 +145,8 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
           deliverables,
           personas,
           faqs,
-          spreadImages
+          spreadImages,
+          upsells
         })
       });
       
@@ -370,6 +385,12 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
           ]}
           value={spreadImages}
           onChange={setSpreadImages}
+        />
+
+        <UpsellEditor
+          currentProductId={productId}
+          value={upsells}
+          onChange={setUpsells}
         />
 
         <button 

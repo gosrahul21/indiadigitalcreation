@@ -90,6 +90,24 @@ model Product {
   
   orderItems  OrderItem[]
   reviews     Review[]
+  upsells     ProductUpsell[] @relation("MainProduct")
+  upsellFor   ProductUpsell[] @relation("UpsellProduct")
+}
+
+model ProductUpsell {
+  id              String  @id @default(cuid())
+  productId       String
+  upsellProductId String
+  upsellPrice     Float?
+  headline        String?
+  sortOrder       Int     @default(0)
+
+  product       Product @relation("MainProduct", fields: [productId], references: [id], onDelete: Cascade)
+  upsellProduct Product @relation("UpsellProduct", fields: [upsellProductId], references: [id], onDelete: Cascade)
+
+  createdAt     DateTime @default(now())
+
+  @@unique([productId, upsellProductId])
 }
 
 model Review {

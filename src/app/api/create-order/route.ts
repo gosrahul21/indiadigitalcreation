@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { getGatewayForCountry } from "@/lib/pricing";
+import { convertInrToUsd, getGatewayForCountry } from "@/lib/pricing";
 import {
   createDodoCheckoutSession,
   resolveBaseUrl,
@@ -20,6 +20,7 @@ export async function POST(req: Request) {
       customer_phone,
       order_amount,
       product_id,
+      upsell_product_ids,
       country,
     } = body;
 
@@ -33,11 +34,38 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
 
-    const inrAmount = product
+    const baseInrAmount = product
       ? product.price
       : Number(order_amount) > 0
       ? Number(order_amount)
       : 299.0;
+
+    const requestedUpsellIds = Array.isArray(upsell_product_ids)
+      ? upsell_product_ids.filter(
+          (id): id is string => typeof id === "string" && id.trim().length > 0
+        )
+      : [];
+
+    const matchedUpsells =
+      product && requestedUpsellIds.length > 0
+        ? await prisma.productUpsell.findMany({
+            where: {
+              productId: product.id,
+              upsellProductId: { in: requestedUpsellIds },
+            },
+            include: { upsellProduct: true },
+          })
+        : [];
+
+    const upsellInrTotal = matchedUpsells.reduce((sum, u) => {
+      const price =
+        typeof u.upsellPrice === "number" && u.upsellPrice > 0
+          ? u.upsellPrice
+          : u.upsellProduct.price;
+      return sum + price;
+    }, 0);
+
+    const inrAmount = baseInrAmount + upsellInrTotal;
 
     const customerEmail =
       customer_email || session?.user?.email || "customer@example.com";
@@ -68,6 +96,28 @@ export async function POST(req: Request) {
     const chargedAmount =
       gateway === "dodo" && dodoInfo ? dodoInfo.usdPrice : inrAmount;
 
+    const orderItemsData = product
+      ? [
+          {
+            productId: product.id,
+            price:
+              gateway === "dodo"
+                ? convertInrToUsd(baseInrAmount)
+                : baseInrAmount,
+          },
+          ...matchedUpsells.map((u) => {
+            const uInr =
+              typeof u.upsellPrice === "number" && u.upsellPrice > 0
+                ? u.upsellPrice
+                : u.upsellProduct.price;
+            return {
+              productId: u.upsellProductId,
+              price: gateway === "dodo" ? convertInrToUsd(uInr) : uInr,
+            };
+          }),
+        ]
+      : [];
+
     const dbOrder = await prisma.order.create({
       data: {
         userId: orderUserId,
@@ -76,16 +126,8 @@ export async function POST(req: Request) {
         customerPhone: customer_phone || null,
         totalAmount: chargedAmount,
         status: "PENDING",
-        orderItems: product
-          ? {
-              create: [
-                {
-                  productId: product.id,
-                  price: chargedAmount,
-                },
-              ],
-            }
-          : undefined,
+        orderItems:
+          orderItemsData.length > 0 ? { create: orderItemsData } : undefined,
       },
     });
 

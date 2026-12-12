@@ -4,6 +4,7 @@ import { CldUploadWidget } from "next-cloudinary";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import JsonArrayEditor from "@/components/admin/JsonArrayEditor";
+import UpsellEditor, { UpsellFormItem } from "@/components/admin/UpsellEditor";
 
 export default function NewProductPage() {
   const router = useRouter();
@@ -25,6 +26,7 @@ export default function NewProductPage() {
   const [personas, setPersonas] = useState<any[]>([]);
   const [faqs, setFaqs] = useState<any[]>([]);
   const [spreadImages, setSpreadImages] = useState<any[]>([]);
+  const [upsells, setUpsells] = useState<UpsellFormItem[]>([]);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, isPrimary: boolean = true) => {
     const files = e.target.files;
@@ -90,7 +92,8 @@ export default function NewProductPage() {
           deliverables,
           personas,
           faqs,
-          spreadImages
+          spreadImages,
+          upsells
         })
       });
       
@@ -321,6 +324,11 @@ export default function NewProductPage() {
           ]}
           value={spreadImages}
           onChange={setSpreadImages}
+        />
+
+        <UpsellEditor
+          value={upsells}
+          onChange={setUpsells}
         />
 
         <button 
