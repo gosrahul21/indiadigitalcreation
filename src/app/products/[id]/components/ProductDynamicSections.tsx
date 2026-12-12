@@ -332,7 +332,7 @@ export default function ProductDynamicSections({ productSlug }: { productSlug: s
               <img className="max-w-full max-h-full object-contain shadow-xl" alt="High-resolution zoomed view" src={zoomImage} />
             </div>
             <div className="mt-space-sm text-center font-mono text-[11px] text-text-muted uppercase">
-              High-Res Preview • India Digital Creatives
+              High-Res Preview • india digital creation
             </div>
           </div>
         </div>

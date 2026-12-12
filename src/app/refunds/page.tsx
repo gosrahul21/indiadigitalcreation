@@ -2,7 +2,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
 export const metadata = {
-  title: 'Refunds & Cancellations | India Digital Creatives',
+  title: 'Refunds & Cancellations | india digital creation',
 };
 
 export default function RefundsPage() {

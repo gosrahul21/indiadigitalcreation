@@ -5,7 +5,7 @@ export default function Footer() {
     <footer className="w-full bg-surface-deep border-t border-border-subtle">
       <div className="max-w-[1440px] mx-auto px-margin-mobile lg:px-margin-desktop py-space-3xl">
         <div className="border-b border-border-subtle pb-space-2xl mb-space-2xl">
-          <h2 className="font-display-hero text-display-hero-mobile md:text-display-hero text-text-editorial uppercase leading-none tracking-tight">INDIA DIGITAL CREATIVES</h2>
+          <h2 className="font-display-hero text-display-hero-mobile md:text-display-hero text-text-editorial uppercase leading-none tracking-tight">india digital creation</h2>
           <p className="font-headline-sm text-headline-sm text-text-muted mt-space-sm italic">Ideas worth keeping. Knowledge worth owning.</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-space-xl border-b border-border-subtle pb-space-3xl mb-space-2xl">
@@ -47,7 +47,7 @@ export default function Footer() {
           <div className="flex flex-wrap items-center gap-space-xs text-text-muted">
             <span>Instant digital delivery</span><span>•</span><span>Protected download links</span><span>•</span><span>No physical shipping required</span>
           </div>
-          <div>© {new Date().getFullYear()} India Digital Creatives. All rights reserved.</div>
+          <div>© {new Date().getFullYear()} india digital creation. All rights reserved.</div>
         </div>
       </div>
     </footer>

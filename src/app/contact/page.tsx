@@ -2,8 +2,8 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
 export const metadata = {
-  title: 'Contact Us | India Digital Creatives',
-  description: 'Get in touch with the India Digital Creatives team.',
+  title: 'Contact Us | india digital creation',
+  description: 'Get in touch with the india digital creation team.',
 };
 
 export default function ContactPage() {
@@ -32,7 +32,7 @@ export default function ContactPage() {
               <div className="flex flex-col gap-2">
                 <h3 className="font-label-md uppercase tracking-wider text-surface-tint">Operating Address</h3>
                 <p className="font-body-md text-text-editorial font-medium">
-                  India Digital Creatives
+                  india digital creation
                 </p>
                 <p className="font-body-sm text-text-muted">
                   Bangalore, Karnataka, India<br />

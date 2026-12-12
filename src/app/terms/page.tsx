@@ -2,7 +2,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
 export const metadata = {
-  title: 'Terms & Conditions | India Digital Creatives',
+  title: 'Terms & Conditions | india digital creation',
 };
 
 export default function TermsPage() {
@@ -18,12 +18,12 @@ export default function TermsPage() {
             
             <h2 className="font-headline-sm text-text-editorial mt-8 mb-4">1. Introduction</h2>
             <p className="font-body-md text-text-muted mb-4">
-              Welcome to India Digital Creatives. By accessing or using our website, you agree to be bound by these Terms and Conditions and our Privacy Policy.
+              Welcome to india digital creation. By accessing or using our website, you agree to be bound by these Terms and Conditions and our Privacy Policy.
             </p>
 
             <h2 className="font-headline-sm text-text-editorial mt-8 mb-4">2. Digital Products</h2>
             <p className="font-body-md text-text-muted mb-4">
-              All products sold on India Digital Creatives are digital downloads. No physical products will be shipped. Upon successful payment, you will receive instant access to download your purchased files.
+              All products sold on india digital creation are digital downloads. No physical products will be shipped. Upon successful payment, you will receive instant access to download your purchased files.
             </p>
 
             <h2 className="font-headline-sm text-text-editorial mt-8 mb-4">3. License & Usage</h2>

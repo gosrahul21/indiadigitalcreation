@@ -46,7 +46,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
         <div className="flex justify-between items-start border-b-2 border-text-editorial pb-space-xl mb-space-2xl">
           <div>
             <h1 className="font-display-hero text-[2rem] font-bold tracking-tight uppercase leading-none mb-space-xs">INVOICE</h1>
-            <p className="font-label-md text-text-muted uppercase tracking-wider">India Digital Creatives</p>
+            <p className="font-label-md text-text-muted uppercase tracking-wider">india digital creation</p>
           </div>
           <div className="text-right">
             <p className="font-label-sm uppercase tracking-wider text-text-muted mb-1">Invoice Number</p>
@@ -69,7 +69,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
           </div>
           <div>
             <p className="font-label-sm uppercase tracking-wider text-text-muted mb-space-xs border-b border-border-subtle pb-1 inline-block">Issued By</p>
-            <p className="font-body-md font-bold mt-space-xs">India Digital Creatives</p>
+            <p className="font-body-md font-bold mt-space-xs">india digital creation</p>
             <p className="font-body-md text-text-muted">Bangalore, Karnataka</p>
             <p className="font-body-md text-text-muted">contact@indiadigitalcreatives.com</p>
           </div>
