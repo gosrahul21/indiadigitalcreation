@@ -172,7 +172,7 @@ export default function ProductDynamicSections({ productSlug }: { productSlug: s
       {data.reviews && data.reviews.length > 0 && (
         <section className="w-full max-w-[1440px] mx-auto px-margin-mobile lg:px-margin-desktop py-space-3xl" id="reviews">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-desktop items-start">
-            <div className="lg:col-span-4 bg-surface-deep p-space-xl flex flex-col gap-space-lg shadow-xl">
+            <div className="lg:col-span-4 min-w-0 bg-surface-deep p-space-xl flex flex-col gap-space-lg shadow-xl">
               <div>
                 <span className="font-label-sm text-label-sm uppercase tracking-widest text-primary-container">Customer Reviews</span>
                 <h2 className="font-headline-lg text-headline-lg text-text-editorial mt-1">4.9 / 5.0</h2>
@@ -189,7 +189,7 @@ export default function ProductDynamicSections({ productSlug }: { productSlug: s
               </div>
             </div>
             
-            <div className="lg:col-span-8 flex flex-col gap-space-md">
+            <div className="lg:col-span-8 min-w-0 flex flex-col gap-space-md">
               {data.reviews.map((review, idx) => (
                 <div key={idx} className="bg-surface-deep p-space-lg shadow-md space-y-space-sm">
                   <div className="flex flex-wrap items-center justify-between gap-space-xs">
@@ -228,21 +228,21 @@ export default function ProductDynamicSections({ productSlug }: { productSlug: s
           <div className="space-y-space-xs">
             {/* Global FAQs */}
             <details className="group bg-surface-container p-space-md cursor-pointer transition-colors open:bg-surface-container-high" open={true}>
-              <summary className="flex items-center justify-between font-headline-sm text-[18px] text-text-editorial list-none">
-                <span>How do I access and download my ebook after paying?</span>
-                <span className="material-symbols-outlined text-primary-container transition-transform group-open:rotate-180">expand_more</span>
+              <summary className="flex items-center justify-between gap-2 font-headline-sm text-[16px] sm:text-[18px] text-text-editorial list-none">
+                <span>How do I access and download my files after paying?</span>
+                <span className="material-symbols-outlined text-primary-container transition-transform group-open:rotate-180 shrink-0">expand_more</span>
               </summary>
               <div className="pt-space-sm font-body-md text-body-md text-text-muted leading-relaxed">
-                Right after your payment goes through, you'll be taken to a download page with one-click download buttons for all your files. You'll also receive an email with a permanent download link you can use anytime.
+                Right after your payment succeeds, you&apos;ll be redirected to your secure download vault with instant one-click download buttons. If you sign in with Google or save your Order ID, you can also re-download anytime from My Orders.
               </div>
             </details>
             <details className="group bg-surface-container p-space-md cursor-pointer transition-colors open:bg-surface-container-high">
-              <summary className="flex items-center justify-between font-headline-sm text-[18px] text-text-editorial list-none">
-                <span>Can I read this comfortably on Kindle, iPad, and phone?</span>
-                <span className="material-symbols-outlined text-primary-container transition-transform group-open:rotate-180">expand_more</span>
+              <summary className="flex items-center justify-between gap-2 font-headline-sm text-[16px] sm:text-[18px] text-text-editorial list-none">
+                <span>Can I open or print these files on any device?</span>
+                <span className="material-symbols-outlined text-primary-container transition-transform group-open:rotate-180 shrink-0">expand_more</span>
               </summary>
               <div className="pt-space-sm font-body-md text-body-md text-text-muted leading-relaxed">
-                Yes. Your download includes both a layout-fixed Master PDF and a reflowable EPUB file designed for the Apple Books app, Amazon Kindle (Send-to-Kindle compliant), and standard e-readers.
+                Yes. All digital files are delivered DRM-free so you can download, view, or print them anytime on mobile phones, tablets, laptops, or desktop computers.
               </div>
             </details>
 

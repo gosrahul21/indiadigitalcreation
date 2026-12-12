@@ -19,7 +19,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   return (
     <>
       <Header />
-      <main className="w-full pt-16 bg-surface min-h-screen">
+      <main className="w-full max-w-full overflow-x-clip pt-16 bg-surface min-h-screen">
         <div className="flex flex-col w-full">
           {/* 1. HERO SECTION */}
           <section className="relative w-full bg-surface-deep overflow-hidden">
@@ -32,7 +32,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 </div>
               </div> */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
-                <div className="lg:col-span-7 flex flex-col space-y-space-lg">
+                <div className="lg:col-span-7 min-w-0 flex flex-col space-y-space-lg">
                   <div className="inline-flex items-center gap-space-xs self-start px-space-sm py-space-3xs bg-surface-canvas text-primary-container font-label-sm text-label-sm uppercase tracking-wider border border-primary/20">
                     <span className="material-symbols-outlined text-[14px]">bolt</span>
                     <span>INSTANT DOWNLOAD ON CHECKOUT</span>
@@ -53,14 +53,14 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 </div>
 
                 {/* Right Side: Overlapping Mockup Showcase */}
-                <div className="lg:col-span-5 relative mt-space-xl lg:mt-0">
-                  <div className="relative w-full h-[460px] bg-surface-canvas p-space-lg flex items-center justify-center shadow-2xl">
+                <div className="lg:col-span-5 min-w-0 relative mt-space-xl lg:mt-0">
+                  <div className="relative w-full h-[380px] sm:h-[460px] bg-surface-canvas p-4 sm:p-space-lg flex items-center justify-center shadow-2xl overflow-hidden">
                     {/* Background Ambient Accents */}
                     <div className="absolute -top-6 -right-6 w-36 h-36 bg-primary-container/10 rounded-full blur-2xl pointer-events-none"></div>
                     
                     {/* Overlapping Product 1 (Main Focal) */}
                     {heroProduct1 && (
-                      <Link href={`/products/${heroProduct1.slug}`} className="absolute left-6 top-8 w-60 z-20 transition-transform hover:-translate-y-2 duration-300 group block">
+                      <Link href={`/products/${heroProduct1.slug}`} className="absolute left-3 sm:left-6 top-6 sm:top-8 w-44 sm:w-60 z-20 transition-transform hover:-translate-y-2 duration-300 group block">
                         <div className="bg-surface-card p-space-sm shadow-2xl border border-border-subtle group-hover:border-primary-container/50 transition-colors">
                           <div className="w-full h-72 bg-surface-container-high relative overflow-hidden flex flex-col justify-between p-space-md">
                             <img 
@@ -83,7 +83,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
                     {/* Overlapping Product 2 (Behind) */}
                     {heroProduct2 && (
-                      <Link href={`/products/${heroProduct2.slug}`} className="absolute right-4 bottom-6 w-64 z-10 transition-transform hover:-translate-y-2 duration-300 group block">
+                      <Link href={`/products/${heroProduct2.slug}`} className="absolute right-3 sm:right-4 bottom-6 w-48 sm:w-64 z-10 transition-transform hover:-translate-y-2 duration-300 group block">
                         <div className="bg-surface-variant p-space-sm shadow-xl border border-border-subtle group-hover:border-primary-container/50 transition-colors">
                           <div className="w-full h-72 bg-surface-deep relative overflow-hidden flex flex-col justify-between p-space-md">
                             <img 
@@ -105,7 +105,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                     )}
 
                     {/* Floating Stamp Badge */}
-                    <div className="absolute -bottom-4 -left-4 z-30 bg-surface-deep p-space-sm shadow-2xl flex items-center gap-space-xs border border-border-subtle">
+                    <div className="absolute bottom-3 left-3 sm:-bottom-4 sm:-left-4 z-30 bg-surface-deep p-2.5 sm:p-space-sm shadow-2xl flex items-center gap-space-xs border border-border-subtle max-w-[calc(100%-1.5rem)]">
                       <span className="material-symbols-outlined text-primary-container text-[24px]">verified_user</span>
                       <div className="flex flex-col">
                         <span className="font-label-sm text-label-sm uppercase text-text-editorial tracking-wider">100% DRM-Free</span>

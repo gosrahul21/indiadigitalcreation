@@ -39,8 +39,8 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
   }
 
   return (
-    <div className="bg-surface-lowest text-text-editorial min-h-screen font-body-md py-space-4xl print:py-0">
-      <div className="max-w-[800px] mx-auto bg-surface-container-lowest p-space-4xl shadow-xl print:shadow-none print:p-0">
+    <div className="bg-surface-lowest text-text-editorial min-h-screen font-body-md py-6 sm:py-space-4xl px-3 sm:px-0 print:py-0">
+      <div className="max-w-[800px] mx-auto bg-surface-container-lowest p-4 sm:p-space-xl md:p-space-4xl shadow-xl print:shadow-none print:p-0">
 
         {/* Header */}
         <div className="flex justify-between items-start border-b-2 border-text-editorial pb-space-xl mb-space-2xl">

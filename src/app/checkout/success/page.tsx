@@ -251,7 +251,7 @@ export default function CheckoutSuccessPage() {
   return (
     <>
       <Header />
-      <main className="w-full min-h-screen flex items-center justify-center p-margin-mobile md:p-margin-desktop bg-surface text-on-surface">
+      <main className="w-full max-w-full overflow-x-clip min-h-screen flex items-start lg:items-center justify-center pt-20 sm:pt-24 pb-12 px-3 sm:px-margin-mobile md:px-margin-desktop bg-surface text-on-surface">
         <Suspense fallback={<div className="text-text-editorial py-20">Loading order verification...</div>}>
           <SuccessContent />
         </Suspense>

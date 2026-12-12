@@ -1,143 +1,241 @@
-import { prisma } from '@/lib/prisma';
-import { notFound } from 'next/navigation';
+import { prisma } from "@/lib/prisma";
+import { notFound } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ProductDynamicSections from "./components/ProductDynamicSections";
 import AddToCartButton from "./AddToCartButton";
-import Link from 'next/link';
+import Link from "next/link";
 import StickyBuyBar from "./components/StickyBuyBar";
 import ProductHeroGallery from "./components/ProductHeroGallery";
 import ProductViewTracker from "@/components/ProductViewTracker";
+import ProductDescription from "@/components/ProductDescription";
 
-export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ProductDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const { id } = await params;
 
   let product = await prisma.product.findUnique({
-    where: { slug: id }
+    where: { slug: id },
   });
 
   if (!product) {
-    product = await prisma.product.findUnique({
-      where: { id }
-    }).catch(() => null);
+    product = await prisma.product
+      .findUnique({
+        where: { id },
+      })
+      .catch(() => null);
   }
 
   if (!product) {
     notFound();
   }
 
-  const formats: string[] = Array.isArray(product.formats) ? product.formats as string[] : [];
-  const coverImage = product.coverImage || product.galleryImages[0] || 'https://via.placeholder.com/400x600?text=No+Cover';
-  const gallery = product.galleryImages.length > 0 ? product.galleryImages : [coverImage];
+  const formats: string[] = Array.isArray(product.formats)
+    ? (product.formats as string[])
+    : [];
+  const coverImage =
+    product.coverImage ||
+    product.galleryImages[0] ||
+    "https://via.placeholder.com/400x600?text=No+Cover";
+  const gallery =
+    product.galleryImages.length > 0 ? product.galleryImages : [coverImage];
+  const hasSamples =
+    Array.isArray(product.spreadImages) && product.spreadImages.length > 0;
 
   return (
     <>
       <Header />
-      <ProductViewTracker productId={product.id} productTitle={product.title} priceInr={product.price} />
-      <main className="w-full pt-16 bg-surface min-h-screen">
+      <ProductViewTracker
+        productId={product.id}
+        productTitle={product.title}
+        priceInr={product.price}
+      />
+      <main className="w-full max-w-full overflow-x-clip pt-16 bg-surface min-h-screen">
         <div className="flex flex-col w-full bg-surface text-on-surface">
-          {/*  BREADCRUMB & METADATA OVERLINE  */}
-          <div className="w-full max-w-[1440px] mx-auto px-margin-mobile lg:px-margin-desktop pt-space-lg pb-space-sm flex flex-wrap items-center justify-between gap-space-sm font-label-sm text-label-sm uppercase tracking-widest text-text-muted">
-            <div className="flex items-center gap-space-2xs">
-              <a className="hover:text-primary transition-colors" href="#">Catalogue</a>
+          {/* BREADCRUMB & METADATA OVERLINE */}
+          <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-margin-mobile lg:px-margin-desktop pt-space-md sm:pt-space-lg pb-space-xs sm:pb-space-sm flex flex-wrap items-center justify-between gap-space-xs font-label-sm text-label-sm uppercase tracking-widest text-text-muted">
+            <div className="flex items-center gap-space-2xs min-w-0">
+              <Link className="hover:text-primary transition-colors" href="/">
+                Catalogue
+              </Link>
               <span>/</span>
-              <a className="hover:text-primary transition-colors" href="#">Ebooks</a>
+              <Link
+                className="hover:text-primary transition-colors"
+                href={
+                  product.category
+                    ? `/?category=${encodeURIComponent(product.category)}`
+                    : "/products"
+                }
+              >
+                {product.category || "Products"}
+              </Link>
               <span>/</span>
-              <span className="text-primary-container">Digital Products</span>
+              <span className="text-primary-container truncate">
+                Digital Download
+              </span>
             </div>
-            <div className="flex items-center gap-space-md">
-              <span className="flex items-center gap-1 text-primary-container font-bold"><span className="w-1.5 h-1.5 rounded-full bg-primary-container animate-ping"></span> 2,418 SOLD THIS MONTH</span>
-              <span className="hidden md:inline text-border-subtle">•</span>
-              <span className="hidden md:inline">LATEST EDITION (2025)</span>
+            <div className="hidden sm:flex items-center gap-space-md">
+              <span className="flex items-center gap-1 text-primary-container font-bold">
+                <span className="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+                INSTANT DIGITAL DELIVERY
+              </span>
+              <span className="text-border-subtle">•</span>
+              <span>LIFETIME ACCESS</span>
             </div>
           </div>
-          {/*  SECTION 1: DUAL COLUMN HERO PURCHASE SUITE  */}
-          <section className="w-full max-w-[1440px] mx-auto px-margin-mobile lg:px-margin-desktop py-space-md lg:py-space-xl">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-desktop items-start">
-              {/*  LEFT COLUMN: BOOK SIMULATION & INTERACTIVE CAROUSEL  */}
-              <ProductHeroGallery 
-                title={product.title} 
-                coverImage={coverImage} 
-                galleryImages={gallery} 
+
+          {/* SECTION 1: DUAL COLUMN HERO PURCHASE SUITE */}
+          <section className="w-full max-w-[1440px] mx-auto px-4 sm:px-margin-mobile lg:px-margin-desktop py-space-sm sm:py-space-md lg:py-space-xl">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-gutter-desktop items-start">
+              {/* LEFT COLUMN: BOOK MOCKUP & GALLERY */}
+              <ProductHeroGallery
+                title={product.title}
+                coverImage={coverImage}
+                galleryImages={gallery}
+                hasSamples={hasSamples}
               />
-              {/*  RIGHT COLUMN: PRODUCT PURCHASING ENGINE  */}
-              <div className="lg:col-span-6 flex flex-col gap-space-md bg-surface-deep p-space-lg lg:p-space-xl shadow-xl">
-                {/*  Category & Format Meta  */}
+
+              {/* RIGHT COLUMN: PRODUCT PURCHASING ENGINE */}
+              <div className="lg:col-span-6 min-w-0 flex flex-col gap-space-md bg-surface-deep p-4 sm:p-space-lg lg:p-space-xl shadow-xl">
+                {/* Category & Format Meta */}
                 <div className="flex flex-wrap items-center gap-space-xs">
-                  <span className="bg-surface-canvas text-primary-container font-label-sm text-label-sm px-2.5 py-1 tracking-widest uppercase">DIGITAL DOWNLOAD</span>
+                  <span className="bg-surface-canvas text-primary-container font-label-sm text-label-sm px-2.5 py-1 tracking-widest uppercase">
+                    DIGITAL DOWNLOAD
+                  </span>
                   {formats.map((f, i) => (
-                    <span key={i} className="bg-surface-container-high text-text-editorial font-label-sm text-label-sm px-2.5 py-1 tracking-widest uppercase">{f}</span>
+                    <span
+                      key={i}
+                      className="bg-surface-container-high text-text-editorial font-label-sm text-label-sm px-2.5 py-1 tracking-widest uppercase"
+                    >
+                      {f}
+                    </span>
                   ))}
                 </div>
-                {/*  Main Title & Hook  */}
-                <div className="space-y-space-xs">
-                  <h1 className="font-headline-lg text-headline-lg text-text-editorial tracking-tight">
-                    {product.title}
-                  </h1>
-                  <p className="font-body-lg text-body-lg text-text-muted leading-relaxed whitespace-pre-wrap">
-                    {product.description}
-                  </p>
-                </div>
-                {/*  Social Proof Metrics Bar  */}
-                <div className="flex flex-wrap items-center gap-space-md py-space-xs bg-surface-container px-space-md">
-                  <div className="flex items-center gap-1 text-primary-container">
-                    <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-                    <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-                    <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-                    <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-                    <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-                    <span className="font-label-md text-label-md text-text-editorial ml-1 font-bold">5.0</span>
-                  </div>
-                  <span className="hidden sm:inline text-text-muted">•</span>
-                  <span className="font-label-sm text-label-sm uppercase tracking-wider text-text-muted">Instant Access</span>
-                </div>
-                {/*  Pricing Engine Box  */}
-                <div className="bg-surface-canvas p-space-md flex items-end justify-between gap-space-md">
+
+                {/* Title */}
+                <h1 className="font-headline-lg text-headline-lg text-text-editorial tracking-tight break-words">
+                  {product.title}
+                </h1>
+
+                {/* Price & Primary CTAs kept above the fold on mobile & desktop */}
+                <div className="bg-surface-canvas p-space-md flex items-end justify-between gap-space-md border border-border-subtle">
                   <div className="flex flex-col">
-                    <span className="font-label-sm text-label-sm uppercase tracking-wider text-text-muted">Price</span>
+                    <span className="font-label-sm text-label-sm uppercase tracking-wider text-text-muted">
+                      Price
+                    </span>
                     <div className="flex items-baseline gap-space-sm mt-1">
-                      <span className="font-headline-lg text-headline-lg font-bold text-primary-container">₹{product.price}</span>
+                      <span className="font-headline-lg text-headline-lg font-bold text-primary-container">
+                        ₹{product.price}
+                      </span>
                     </div>
                   </div>
                   <div className="text-right flex flex-col items-end">
-                    <span className="font-label-sm text-label-sm uppercase tracking-widest text-text-muted">Taxes Included</span>
-                    <span className="font-label-sm text-[11px] text-text-editorial font-mono">INR (₹)</span>
+                    <span className="font-label-sm text-label-sm uppercase tracking-widest text-text-muted">
+                      Instant Access
+                    </span>
+                    <span className="font-label-sm text-[11px] text-text-editorial font-mono">
+                      INR / Global USD
+                    </span>
                   </div>
                 </div>
-                {/*  CTAs & Action Buttons  */}
+
                 <AddToCartButton product={product} />
-                {/*  Trust Guarantee Checklist  */}
-                <div className="bg-surface-container p-space-md space-y-space-xs font-body-sm text-body-sm text-text-muted">
+
+                {/* Trust & Payment Confidence Strip */}
+                <div className="bg-surface-container p-space-md space-y-space-xs font-body-sm text-body-sm text-text-muted border border-border-subtle">
                   <div className="flex items-start gap-space-xs">
-                    <span className="material-symbols-outlined text-primary-container text-[18px] shrink-0">check_circle</span>
-                    <span className="text-text-editorial"><strong className="font-semibold text-primary">Instant Download:</strong> Get your files immediately after payment — no waiting, no shipping.</span>
+                    <span className="material-symbols-outlined text-primary-container text-[18px] shrink-0">
+                      bolt
+                    </span>
+                    <span className="text-text-editorial">
+                      <strong className="font-semibold text-primary">
+                        Instant Download:
+                      </strong>{" "}
+                      Access your files immediately after payment — no waiting, no
+                      shipping.
+                    </span>
                   </div>
                   <div className="flex items-start gap-space-xs">
-                    <span className="material-symbols-outlined text-primary-container text-[18px] shrink-0">devices</span>
-                    <span><strong className="font-semibold text-text-editorial">Universal Access:</strong> Read your files on any screen or app.</span>
+                    <span className="material-symbols-outlined text-primary-container text-[18px] shrink-0">
+                      devices
+                    </span>
+                    <span>
+                      <strong className="font-semibold text-text-editorial">
+                        Use Anywhere:
+                      </strong>{" "}
+                      Download, read, or print anytime across phone, tablet, or laptop.
+                    </span>
                   </div>
                   <div className="flex items-start gap-space-xs">
-                    <span className="material-symbols-outlined text-primary-container text-[18px] shrink-0">lock</span>
-                    <span><strong className="font-semibold text-text-editorial">Secure Checkout:</strong> Your payment is encrypted and completely secure.</span>
+                    <span className="material-symbols-outlined text-primary-container text-[18px] shrink-0">
+                      lock
+                    </span>
+                    <span>
+                      <strong className="font-semibold text-text-editorial">
+                        256-Bit SSL Checkout:
+                      </strong>{" "}
+                      UPI, Cards, NetBanking, Apple Pay &amp; Global Cards accepted.
+                    </span>
+                  </div>
+                  <div className="pt-2 border-t border-border-subtle flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-label-sm uppercase tracking-wider">
+                    <Link
+                      href="/refunds"
+                      className="text-text-muted hover:text-primary-container transition-colors"
+                    >
+                      Refund Policy
+                    </Link>
+                    <Link
+                      href="/contact"
+                      className="text-text-muted hover:text-primary-container transition-colors"
+                    >
+                      Need Help? Contact Support
+                    </Link>
                   </div>
                 </div>
-                {/*  Small Metadata Key/Value Grid  */}
+
+                {/* Formatted Product Description */}
+                {product.description && (
+                  <div className="pt-space-xs border-t border-border-subtle">
+                    <ProductDescription text={product.description} />
+                  </div>
+                )}
+
+                {/* Honest Digital Spec Grid */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-space-xs pt-space-xs font-mono text-[11px] text-text-muted uppercase">
-                  <div className="bg-surface-container-low p-2">
-                    <span className="block text-[9px] text-text-muted">File Size</span>
-                    <span className="text-text-editorial font-bold">42.8 MB</span>
+                  <div className="bg-surface-container-low p-2.5">
+                    <span className="block text-[9px] text-text-muted">
+                      Delivery
+                    </span>
+                    <span className="text-text-editorial font-bold">
+                      Instant Link
+                    </span>
                   </div>
-                  <div className="bg-surface-container-low p-2">
-                    <span className="block text-[9px] text-text-muted">Languages</span>
-                    <span className="text-text-editorial font-bold">English (US)</span>
+                  <div className="bg-surface-container-low p-2.5">
+                    <span className="block text-[9px] text-text-muted">
+                      Formats
+                    </span>
+                    <span className="text-text-editorial font-bold truncate block">
+                      {formats.length > 0 ? formats.join(" / ") : "PDF"}
+                    </span>
                   </div>
-                  <div className="bg-surface-container-low p-2">
-                    <span className="block text-[9px] text-text-muted">Print Ready</span>
-                    <span className="text-text-editorial font-bold">300 DPI CMYK</span>
+                  <div className="bg-surface-container-low p-2.5">
+                    <span className="block text-[9px] text-text-muted">
+                      Access
+                    </span>
+                    <span className="text-text-editorial font-bold">
+                      Lifetime
+                    </span>
                   </div>
-                  <div className="bg-surface-container-low p-2">
-                    <span className="block text-[9px] text-text-muted">Licensing</span>
-                    <span className="text-text-editorial font-bold">Studio Sole</span>
+                  <div className="bg-surface-container-low p-2.5">
+                    <span className="block text-[9px] text-text-muted">
+                      Support
+                    </span>
+                    <span className="text-text-editorial font-bold">
+                      Direct Email
+                    </span>
                   </div>
                 </div>
               </div>
@@ -146,18 +244,15 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
           <ProductDynamicSections productSlug={product.slug} />
 
-          {/*  STICKY FLOATING BUY BAR FOR RAPID CONVERSIONS (MOBILE/DESKTOP)  */}
-          <StickyBuyBar 
+          <StickyBuyBar
             product={{
               title: product.title,
               slug: product.slug,
               price: product.price,
               coverImage: coverImage,
-              formats: formats
-            }} 
+              formats: formats,
+            }}
           />
-
-
         </div>
       </main>
       <Footer />

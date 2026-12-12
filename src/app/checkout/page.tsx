@@ -212,9 +212,9 @@ function CheckoutContent() {
 
   return (
     <div className="flex flex-col w-full max-w-7xl mx-auto space-y-space-3xl">
-      <section className="w-full grid grid-cols-1 lg:grid-cols-12 gap-gutter-desktop items-start" id="checkout-view">
+      <section className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-gutter-desktop items-start" id="checkout-view">
         {/* LEFT COLUMN: STREAMLINED FORM (7 Cols) */}
-        <div className="lg:col-span-7 flex flex-col space-y-space-xl bg-surface-deep p-space-lg md:p-space-2xl shadow-xl relative">
+        <div className="lg:col-span-7 min-w-0 flex flex-col space-y-space-lg sm:space-y-space-xl bg-surface-deep p-4 sm:p-space-lg md:p-space-2xl shadow-xl relative overflow-hidden">
           <div className="absolute -top-3 -right-3 w-16 h-16 bg-surface-tint/5 rounded-full blur-xl pointer-events-none"></div>
           
           <header className="flex flex-col space-y-space-2xs">
@@ -432,15 +432,15 @@ function CheckoutContent() {
         </div>
 
         {/* RIGHT COLUMN: ORDER SUMMARY & INSTANT PREVIEW (5 Cols) */}
-        <div className="lg:col-span-5 flex flex-col space-y-space-lg">
-          <div className="bg-surface-card p-space-lg shadow-xl relative overflow-hidden">
+        <div className="lg:col-span-5 min-w-0 flex flex-col space-y-space-lg">
+          <div className="bg-surface-card p-4 sm:p-space-lg shadow-xl relative overflow-hidden">
             {loadingProduct ? (
               <div className="p-space-xl text-center font-mono text-label-sm text-text-muted animate-pulse">
                 [ LOADING PRODUCT DETAILS... ]
               </div>
             ) : (
-              <div className="flex items-start gap-space-md">
-                <div className="w-28 h-40 shrink-0 bg-surface-canvas overflow-hidden relative shadow-md">
+              <div className="flex items-start gap-3 sm:gap-space-md">
+                <div className="w-20 h-28 sm:w-28 sm:h-40 shrink-0 bg-surface-canvas overflow-hidden relative shadow-md">
                   <img 
                     className="w-full h-full object-cover" 
                     src={coverImage} 
@@ -518,7 +518,7 @@ export default function CheckoutPage() {
   return (
     <>
       <Header />
-      <main className="w-full min-h-screen flex items-center justify-center p-margin-mobile md:p-margin-desktop bg-surface text-on-surface">
+      <main className="w-full max-w-full overflow-x-clip min-h-screen flex items-start lg:items-center justify-center pt-20 sm:pt-24 pb-12 px-3 sm:px-margin-mobile md:px-margin-desktop bg-surface text-on-surface">
         <Suspense fallback={<div className="text-text-editorial py-20">Loading Checkout...</div>}>
           <CheckoutContent />
         </Suspense>

@@ -205,24 +205,24 @@
   --font-label-lg: "Hanken Grotesk";
   --font-body-md: "Hanken Grotesk";
 
-  --text-headline-md: 32px;
-  --text-headline-md--line-height: 38px;
+  --text-headline-md: clamp(1.25rem, 4.2vw, 2rem);
+  --text-headline-md--line-height: 1.2;
   --text-headline-md--letter-spacing: -0.01em;
   --text-headline-md--font-weight: 600;
-  --text-headline-sm: 24px;
-  --text-headline-sm--line-height: 30px;
+  --text-headline-sm: clamp(1.0625rem, 3.2vw, 1.5rem);
+  --text-headline-sm--line-height: 1.28;
   --text-headline-sm--letter-spacing: -0.01em;
   --text-headline-sm--font-weight: 500;
-  --text-headline-lg-mobile: 32px;
-  --text-headline-lg-mobile--line-height: 36px;
+  --text-headline-lg-mobile: clamp(1.375rem, 5vw, 2rem);
+  --text-headline-lg-mobile--line-height: 1.15;
   --text-headline-lg-mobile--letter-spacing: -0.015em;
   --text-headline-lg-mobile--font-weight: 600;
-  --text-body-lg: 18px;
-  --text-body-lg--line-height: 28px;
+  --text-body-lg: clamp(1rem, 2.5vw, 1.125rem);
+  --text-body-lg--line-height: 1.6;
   --text-body-lg--letter-spacing: -0.005em;
   --text-body-lg--font-weight: 400;
-  --text-display-hero: 72px;
-  --text-display-hero--line-height: 76px;
+  --text-display-hero: clamp(1.85rem, 6.2vw, 4.5rem);
+  --text-display-hero--line-height: 1.06;
   --text-display-hero--letter-spacing: -0.03em;
   --text-display-hero--font-weight: 700;
   --text-label-sm: 10px;
@@ -233,12 +233,12 @@
   --text-body-sm--line-height: 20px;
   --text-body-sm--letter-spacing: 0.005em;
   --text-body-sm--font-weight: 400;
-  --text-headline-lg: 48px;
-  --text-headline-lg--line-height: 52px;
+  --text-headline-lg: clamp(1.5rem, 5.5vw, 3rem);
+  --text-headline-lg--line-height: 1.14;
   --text-headline-lg--letter-spacing: -0.02em;
   --text-headline-lg--font-weight: 600;
-  --text-display-hero-mobile: 44px;
-  --text-display-hero-mobile--line-height: 48px;
+  --text-display-hero-mobile: clamp(1.625rem, 6.2vw, 2.75rem);
+  --text-display-hero-mobile--line-height: 1.08;
   --text-display-hero-mobile--letter-spacing: -0.02em;
   --text-display-hero-mobile--font-weight: 700;
   --text-label-md: 12px;
@@ -256,8 +256,14 @@
 }
 
 @layer base {
-  html, body { margin: 0; padding: 0; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    max-width: 100%;
+    overflow-x: clip;
+  }
   body { overscroll-behavior: none; }
+  h1, h2, h3, h4 { overflow-wrap: break-word; }
   main > :first-child { margin-top: 0 !important; }
   main > :last-child { margin-bottom: 0 !important; }
 }
