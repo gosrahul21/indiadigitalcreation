@@ -5,6 +5,7 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { extractDownloadFilename, getProductDownloadKeys } from "@/lib/downloads";
 
 export default async function MyOrdersPage() {
   const session = await getServerSession(authOptions);
@@ -108,34 +109,21 @@ export default async function MyOrdersPage() {
                             <p className="font-body-sm text-body-sm text-text-muted mt-1 mb-space-md">{product.category || "Digital Download"}</p>
                             
                             <div className="mt-auto flex flex-col space-y-space-xs">
-                              {product.hostedLinks && product.hostedLinks.map((link: string, idx: number) => {
-                                // Extract filename nicely
-                                let filename = "Download File";
-                                try {
-                                  const url = new URL(link);
-                                  const parts = url.pathname.split('/');
-                                  filename = parts[parts.length - 1];
-                                  if (filename.includes('-')) {
-                                    const firstDash = filename.indexOf('-');
-                                    if (/^\d+$/.test(filename.substring(0, firstDash))) {
-                                      filename = filename.substring(firstDash + 1);
-                                    }
-                                  }
-                                  filename = decodeURIComponent(filename);
-                                } catch(e) {}
+                              {getProductDownloadKeys(product.hostedLink, product.hostedLinks).map((link, idx) => {
+                                const filename = extractDownloadFilename(link);
 
                                 return (
-                                  <a 
+                                  <a
                                     key={idx}
                                     href={`/api/download?productId=${product.id}&orderId=${order.id}&fileKey=${encodeURIComponent(link)}`}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="inline-flex items-center gap-space-xs px-space-md py-space-sm bg-primary-container text-on-primary-fixed font-label-sm text-label-sm uppercase tracking-wider hover:bg-surface-tint transition-colors w-max shadow-sm"
+                                    className="inline-flex items-center gap-space-xs px-space-md py-space-sm bg-primary-container text-on-primary-fixed font-label-sm text-label-sm uppercase tracking-wider hover:bg-surface-tint transition-colors w-full sm:w-max max-w-full shadow-sm"
                                   >
-                                    <span className="material-symbols-outlined text-[18px]">download</span>
-                                    {filename}
+                                    <span className="material-symbols-outlined text-[18px] shrink-0">download</span>
+                                    <span className="truncate">{filename}</span>
                                   </a>
-                                )
+                                );
                               })}
                             </div>
                           </div>

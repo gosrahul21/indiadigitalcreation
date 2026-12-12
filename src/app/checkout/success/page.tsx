@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Link from "next/link";
 import { trackMetaEvent } from "@/lib/metaPixel";
+import { extractDownloadFilename } from "@/lib/downloads";
 
 interface ProductAsset {
   id: string;
@@ -26,28 +27,7 @@ interface OrderData {
 }
 
 function extractFilename(urlOrPath: string): string {
-  // If it's a full URL, get the pathname
-  try {
-    const url = new URL(urlOrPath);
-    urlOrPath = url.pathname;
-  } catch (e) {
-    // Not a URL, proceed
-  }
-  
-  // Split by slash and get the last part
-  const parts = urlOrPath.split('/');
-  let filename = parts[parts.length - 1];
-  
-  // Remove the timestamp prefix (e.g. 1788942690529-filename.pdf -> filename.pdf)
-  if (filename.includes('-')) {
-    const firstDash = filename.indexOf('-');
-    // Ensure the part before the dash is purely numeric (a timestamp)
-    if (/^\d+$/.test(filename.substring(0, firstDash))) {
-      filename = filename.substring(firstDash + 1);
-    }
-  }
-  
-  return decodeURIComponent(filename);
+  return extractDownloadFilename(urlOrPath);
 }
 
 function SuccessContent() {
