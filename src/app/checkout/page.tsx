@@ -7,7 +7,6 @@ import { useSearchParams } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import {
-  COUNTRY_OPTIONS,
   convertInrToUsd,
   formatMoney,
   getCurrencyForGateway,
@@ -38,19 +37,18 @@ function CheckoutContent() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [country, setCountry] = useState("IN");
-  const [countryDetected, setCountryDetected] = useState(false);
+  const [detectingRegion, setDetectingRegion] = useState(true);
 
   useEffect(() => {
-    fetch("/api/geo")
+    fetch("/api/geo", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data?.country) {
-          const exists = COUNTRY_OPTIONS.some((c) => c.code === data.country);
-          setCountry(exists ? data.country : "OTHER");
-          setCountryDetected(Boolean(data.detected));
+          setCountry(data.country);
         }
       })
-      .catch(() => null);
+      .catch(() => null)
+      .finally(() => setDetectingRegion(false));
   }, []);
 
   useEffect(() => {
@@ -244,35 +242,17 @@ function CheckoutContent() {
             )}
           </fieldset>
 
-          {/* STEP 2: COUNTRY & PAYMENT METHOD SELECTION */}
+          {/* STEP 2: PAYMENT METHOD (AUTO-DETECTED BY IP) */}
           <fieldset className="flex flex-col space-y-space-md pt-space-xs border-0 p-0 m-0">
             <legend className="flex items-center justify-between w-full pb-space-xs">
               <span className="font-label-lg text-label-lg uppercase text-text-editorial tracking-wider pt-4 flex items-center gap-space-xs">
                 <span className="w-5 h-5 flex items-center justify-center bg-surface-canvas text-surface-tint font-label-sm text-label-sm">02</span>
-                Billing Country &amp; Gateway
+                Payment Gateway
               </span>
               <span className="flex items-center gap-1 font-label-sm text-label-sm text-surface-tint uppercase pt-4">
-                {countryDetected ? "Auto-detected" : "Select region"}
+                {detectingRegion ? "Detecting region..." : `${country} • ${currency}`}
               </span>
             </legend>
-
-            <div className="flex flex-col space-y-space-3xs">
-              <label className="font-label-sm text-label-sm uppercase text-text-muted" htmlFor="billing-country">
-                Country / Region
-              </label>
-              <select
-                id="billing-country"
-                value={country}
-                onChange={(e) => setCountry(e.target.value)}
-                className="w-full bg-surface-container-lowest text-text-editorial px-space-md py-space-sm font-body-md text-body-md outline-none focus:ring-1 focus:ring-surface-tint transition-all border border-border-subtle"
-              >
-                {COUNTRY_OPTIONS.map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {c.name} ({c.code === "IN" ? "INR · Cashfree UPI & Cards" : "USD · Dodo Global Checkout"})
-                  </option>
-                ))}
-              </select>
-            </div>
             
             <div className="bg-surface-container-lowest p-space-md flex flex-col md:flex-row items-center gap-space-md border border-border-subtle">
               <div className="w-16 h-16 bg-surface-canvas p-2 flex items-center justify-center shrink-0">
@@ -296,7 +276,7 @@ function CheckoutContent() {
           {/* SUBMIT CTA */}
           <div className="flex flex-col space-y-space-xs pt-space-xs">
             <button 
-              disabled={loading || loadingProduct} 
+              disabled={loading || loadingProduct || detectingRegion} 
               className="w-full group bg-surface-tint hover:bg-primary-container active:bg-primary-fixed text-on-primary-fixed font-label-lg text-label-lg uppercase py-space-md px-space-xl flex items-center justify-between tracking-wider shadow-lg transition-transform hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed" 
               onClick={handlePayment}
             >
