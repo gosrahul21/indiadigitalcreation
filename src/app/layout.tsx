@@ -7,8 +7,8 @@ import MetaPixel from "@/components/MetaPixel";
 import NextTopLoader from 'nextjs-toploader';
 
 export const metadata: Metadata = {
-  title: "india digital creation",
-  description: "india digital creation Storefront",
+  title: "TrueMindLabs",
+  description: "TrueMindLabs Storefront",
 };
 
 export default function RootLayout({

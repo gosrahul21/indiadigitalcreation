@@ -8,6 +8,7 @@ import {
   resolveBaseUrl,
   resolveDodoProduct,
 } from "@/lib/dodo";
+import { createCashfreeOrder } from "@/lib/cashfree";
 
 export async function POST(req: Request) {
   try {
@@ -175,67 +176,43 @@ export async function POST(req: Request) {
       });
     }
 
-    const options = {
-      method: "POST",
-      headers: {
-        accept: "application/json",
-        "content-type": "application/json",
-        "x-api-version": "2023-08-01",
-        "x-client-id": process.env.CASHFREE_APP_ID || "",
-        "x-client-secret": process.env.CASHFREE_SECRET_KEY || "",
-      },
-      body: JSON.stringify({
-        order_id: dbOrder.id,
-        customer_details: {
-          customer_id: orderUserId || "cust_" + Date.now(),
-          customer_phone: customer_phone || "9999999999",
-          customer_name: customerName,
-          customer_email: customerEmail,
-        },
-        order_meta: {
-          return_url: `${baseUrl}/checkout/success?order_id={order_id}&gateway=cashfree`,
-          notify_url: `${baseUrl}/api/webhooks/cashfree`,
-        },
-        order_amount: chargedAmount,
-        order_currency: "INR",
-      }),
-    };
+    const cfResult = await createCashfreeOrder({
+      orderId: dbOrder.id,
+      amount: chargedAmount,
+      customerId: orderUserId || "cust_" + Date.now(),
+      customerPhone: customer_phone,
+      customerName,
+      customerEmail,
+      returnUrl: `${baseUrl}/checkout/success?order_id={order_id}&gateway=cashfree`,
+      notifyUrl: `${baseUrl}/api/webhooks/cashfree`,
+    });
 
-    const defaultApiUrl =
-      process.env.NODE_ENV === "production"
-        ? "https://api.cashfree.com/pg"
-        : "https://sandbox.cashfree.com/pg";
-    const apiUrl = process.env.CASHFREE_API_URL || defaultApiUrl;
-    const response = await fetch(`${apiUrl}/orders`, options);
-
-    if (!response.ok) {
-      const err = await response.json();
-      console.error("Cashfree Order Error:", err);
+    if (!cfResult.ok) {
+      console.error("Cashfree Order Error:", cfResult.data);
       return NextResponse.json(
-        { error: "Failed to create order", details: err },
+        { error: "Failed to create order", details: cfResult.data },
         { status: 500 }
       );
     }
 
-    const data = await response.json();
+    const data = cfResult.data;
 
-    if (data.payment_session_id) {
-      await prisma.transaction
-        .create({
-          data: {
-            orderId: dbOrder.id,
-            paymentSessionId: data.payment_session_id,
-            status: "PENDING",
-            paymentMethod: "CASHFREE",
-            amount: chargedAmount,
-          },
-        })
-        .catch(() => null);
-    }
+    await prisma.transaction
+      .create({
+        data: {
+          orderId: dbOrder.id,
+          cashfreeOrderId: dbOrder.id,
+          paymentSessionId: data.payment_session_id,
+          status: "PENDING",
+          paymentMethod: "CASHFREE",
+          amount: chargedAmount,
+        },
+      })
+      .catch(() => null);
 
     return NextResponse.json({
       gateway: "cashfree",
-      cashfree_mode: apiUrl.includes("sandbox") ? "sandbox" : "production",
+      cashfree_mode: cfResult.mode,
       currency: "INR",
       amount: chargedAmount,
       ...data,

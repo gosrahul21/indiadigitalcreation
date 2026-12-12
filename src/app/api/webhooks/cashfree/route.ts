@@ -1,40 +1,6 @@
 import { NextResponse } from "next/server";
-import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
-
-function verifyCashfreeSignature(
-  timestamp: string,
-  bodyText: string,
-  signature: string
-): boolean {
-  const candidates = [
-    process.env.CASHFREE_WEBHOOK_SECRET,
-    process.env.CASHFREE_SECRET_KEY,
-  ]
-    .map((s) => (s || "").replace(/['"]/g, "").trim())
-    .filter(Boolean);
-
-  if (candidates.length === 0) {
-    return false;
-  }
-
-  const receivedBuf = Buffer.from(signature.trim(), "utf8");
-  for (const secret of candidates) {
-    const expectedSig = crypto
-      .createHmac("sha256", secret)
-      .update(timestamp + bodyText)
-      .digest("base64");
-    const expectedBuf = Buffer.from(expectedSig, "utf8");
-    if (
-      receivedBuf.length === expectedBuf.length &&
-      crypto.timingSafeEqual(receivedBuf, expectedBuf)
-    ) {
-      return true;
-    }
-  }
-
-  return false;
-}
+import { verifyCashfreeWebhookSignature } from "@/lib/cashfree";
 
 export async function POST(req: Request) {
   try {
@@ -46,14 +12,15 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Missing headers" }, { status: 400 });
     }
 
-    if (!verifyCashfreeSignature(timestamp, bodyText, signature)) {
+    if (!verifyCashfreeWebhookSignature(timestamp, bodyText, signature)) {
       console.error("Invalid Cashfree webhook signature");
       return NextResponse.json({ error: "Invalid signature" }, { status: 403 });
     }
 
     const payload = JSON.parse(bodyText);
     const rawOrderId = payload.data?.order?.order_id;
-    const orderId = typeof rawOrderId === "string" ? rawOrderId.split("_R")[0] : "";
+    const orderId =
+      typeof rawOrderId === "string" ? rawOrderId.split("_R")[0] : "";
 
     if (!orderId) {
       return NextResponse.json({ received: true });
@@ -62,28 +29,45 @@ export async function POST(req: Request) {
     if (payload.type === "PAYMENT_SUCCESS_WEBHOOK") {
       const cfPaymentId = payload.data?.payment?.cf_payment_id;
       const cashfreePaymentId = cfPaymentId ? String(cfPaymentId) : null;
+      const paymentMethod =
+        payload.data?.payment?.payment_group || "CASHFREE";
 
-      await prisma.order.update({
+      const updatedOrder = await prisma.order.updateMany({
         where: { id: orderId },
         data: { status: "PAID" },
       });
 
-      if (cashfreePaymentId) {
+      if (updatedOrder.count === 0) {
+        return NextResponse.json({ received: true });
+      }
+
+      const updatedTx = await prisma.transaction.updateMany({
+        where: {
+          orderId,
+          OR: [
+            ...(typeof rawOrderId === "string"
+              ? [{ cashfreeOrderId: rawOrderId }]
+              : []),
+            { status: "PENDING" },
+          ],
+        },
+        data: {
+          status: "SUCCESS",
+          paymentMethod,
+        },
+      });
+
+      if (updatedTx.count === 0 && cashfreePaymentId) {
         await prisma.transaction.upsert({
           where: { cashfreeOrderId: cashfreePaymentId },
-          update: { status: "SUCCESS" },
+          update: { status: "SUCCESS", paymentMethod },
           create: {
             orderId,
             cashfreeOrderId: cashfreePaymentId,
             status: "SUCCESS",
             amount: payload.data?.order?.order_amount || 0,
-            paymentMethod: payload.data?.payment?.payment_group || "CASHFREE",
+            paymentMethod,
           },
-        });
-      } else {
-        await prisma.transaction.updateMany({
-          where: { orderId, status: "PENDING" },
-          data: { status: "SUCCESS" },
         });
       }
     } else if (
@@ -94,6 +78,13 @@ export async function POST(req: Request) {
       await prisma.order.updateMany({
         where: { id: orderId, status: "PENDING" },
         data: { status: "FAILED" },
+      });
+      await prisma.transaction.updateMany({
+        where: { orderId, status: "PENDING" },
+        data: {
+          status:
+            payload.type === "USER_DROPPED_WEBHOOK" ? "USER_DROPPED" : "FAILED",
+        },
       });
     } else {
       console.log("Received unhandled Cashfree webhook type:", payload.type);

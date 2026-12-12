@@ -2,7 +2,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
 export const metadata = {
-  title: 'Refunds & Cancellations | india digital creation',
+  title: 'Refunds & Cancellations | TrueMindLabs',
 };
 
 export default function RefundsPage() {
@@ -36,7 +36,7 @@ export default function RefundsPage() {
 
             <h2 className="font-headline-sm text-text-editorial mt-8 mb-4">Requesting Support</h2>
             <p className="font-body-md text-text-muted mb-4">
-              If you experience any technical issues downloading or opening your purchased files, please reach out to us at <strong>support@indiadigitalcreation.com</strong> within 7 days of your purchase. We are committed to ensuring you get access to the files you paid for.
+              If you experience any technical issues downloading or opening your purchased files, please reach out to us at <strong>support@truemindlabs.com</strong> within 7 days of your purchase. We are committed to ensuring you get access to the files you paid for.
             </p>
           </div>
         </div>

@@ -1,37 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getDodoPayment } from "@/lib/dodo";
-
-async function getCashfreeOrderStatus(orderId: string): Promise<string | null> {
-  const appId = (process.env.CASHFREE_APP_ID || "").trim();
-  const secret = (process.env.CASHFREE_SECRET_KEY || "").trim();
-  if (!appId || !secret) {
-    return null;
-  }
-
-  const defaultApiUrl =
-    process.env.NODE_ENV === "production"
-      ? "https://api.cashfree.com/pg"
-      : "https://sandbox.cashfree.com/pg";
-  const apiUrl = process.env.CASHFREE_API_URL || defaultApiUrl;
-
-  const res = await fetch(`${apiUrl}/orders/${encodeURIComponent(orderId)}`, {
-    headers: {
-      accept: "application/json",
-      "x-api-version": "2023-08-01",
-      "x-client-id": appId,
-      "x-client-secret": secret,
-    },
-    cache: "no-store",
-  });
-
-  if (!res.ok) {
-    return null;
-  }
-
-  const data = (await res.json()) as { order_status?: string };
-  return data.order_status || null;
-}
+import { getCashfreeOrderVerification } from "@/lib/cashfree";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -113,7 +83,10 @@ export async function GET(req: Request) {
       }
     } else if (order.status === "PENDING" && !isDodo) {
       // Fallback verification with Cashfree API (helps on localhost or delayed webhooks)
-      const cfStatus = await getCashfreeOrderStatus(order.id);
+      const cfOrderIdToCheck = latestTx?.cashfreeOrderId?.startsWith(order.id)
+        ? latestTx.cashfreeOrderId
+        : order.id;
+      const cfStatus = await getCashfreeOrderVerification(cfOrderIdToCheck);
       if (cfStatus === "PAID") {
         order = await prisma.order.update({
           where: { id: order.id },
@@ -127,6 +100,21 @@ export async function GET(req: Request) {
           .updateMany({
             where: { orderId: order.id, status: "PENDING" },
             data: { status: "SUCCESS" },
+          })
+          .catch(() => null);
+      } else if (cfStatus === "FAILED") {
+        order = await prisma.order.update({
+          where: { id: order.id },
+          data: { status: "FAILED" },
+          include: {
+            orderItems: { include: { product: true } },
+            transactions: { orderBy: { createdAt: "desc" }, take: 1 },
+          },
+        });
+        await prisma.transaction
+          .updateMany({
+            where: { orderId: order.id, status: "PENDING" },
+            data: { status: "FAILED" },
           })
           .catch(() => null);
       }

@@ -196,7 +196,13 @@ function CheckoutContent() {
           process.env.NEXT_PUBLIC_CASHFREE_ENV ||
           (process.env.NODE_ENV === "production" ? "production" : "sandbox");
         const cashfree = await load({ mode: mode as any });
-        cashfree.checkout({ paymentSessionId: data.payment_session_id });
+        if (!cashfree) {
+          throw new Error("Unable to load Cashfree checkout. Please disable adblockers and try again.");
+        }
+        await cashfree.checkout({
+          paymentSessionId: data.payment_session_id,
+          redirectTarget: "_self",
+        });
       } else {
         alert(data.error || "Payment initialization failed");
       }

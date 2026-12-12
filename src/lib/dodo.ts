@@ -2,15 +2,28 @@ import crypto from "crypto";
 import { convertInrToUsd } from "@/lib/pricing";
 
 export function resolveBaseUrl(req: Request): string {
+  const forwardedHost = req.headers
+    .get("x-forwarded-host")
+    ?.split(",")[0]
+    ?.trim();
+  const host = forwardedHost || req.headers.get("host")?.split(",")[0]?.trim();
+  if (host) {
+    const forwardedProto = req.headers
+      .get("x-forwarded-proto")
+      ?.split(",")[0]
+      ?.trim();
+    const isLocal =
+      host.startsWith("localhost") || host.startsWith("127.0.0.1");
+    const proto = forwardedProto || (isLocal ? "http" : "https");
+    return `${proto}://${host}`.replace(/\/$/, "");
+  }
   if (process.env.NEXTAUTH_URL) {
     return process.env.NEXTAUTH_URL.replace(/\/$/, "");
   }
   if (process.env.VERCEL_URL) {
     return `https://${process.env.VERCEL_URL}`;
   }
-  const host = req.headers.get("host");
-  const proto = req.headers.get("x-forwarded-proto") || "http";
-  return host ? `${proto}://${host}` : "http://localhost:3000";
+  return "http://localhost:3000";
 }
 
 interface DodoProductMapping {

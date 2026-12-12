@@ -272,7 +272,7 @@ export default function ProductDynamicSections({ productSlug }: { productSlug: s
                 <h2 className="font-headline-lg text-headline-lg text-text-editorial mt-1">Often Bought Together</h2>
               </div>
               <Link href="/products" className="font-label-md text-label-md uppercase tracking-wider text-primary-container hover:text-text-editorial transition-colors flex items-center gap-1">
-                <span>View Complete IDC Library</span>
+                <span>View Complete TrueMindLabs Library</span>
                 <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
               </Link>
             </div>
@@ -332,7 +332,7 @@ export default function ProductDynamicSections({ productSlug }: { productSlug: s
               <img className="max-w-full max-h-full object-contain shadow-xl" alt="High-resolution zoomed view" src={zoomImage} />
             </div>
             <div className="mt-space-sm text-center font-mono text-[11px] text-text-muted uppercase">
-              High-Res Preview • india digital creation
+              High-Res Preview • TrueMindLabs
             </div>
           </div>
         </div>

@@ -189,7 +189,7 @@ export default function AllProductsPage() {
 <span className="material-symbols-outlined text-primary-container text-2xl">verified_user</span>
 <h5 className="font-headline-sm text-headline-sm text-text-editorial leading-tight">Permanent Ownership Pledge</h5>
 <p className="font-body-sm text-body-sm text-text-muted">
-            All purchases trigger instant file token creation. Free updates distributed indefinitely to your verified IDC library.
+            All purchases trigger instant file token creation. Free updates distributed indefinitely to your verified TrueMindLabs library.
           </p>
 </div>
 </aside>
@@ -552,7 +552,7 @@ export default function AllProductsPage() {
 <div className="space-y-1">
 <h4 className="font-label-md text-label-md uppercase text-text-editorial tracking-wider">Zero Latency Delivery</h4>
 <p className="font-body-sm text-body-sm text-text-muted">
-            Instant token generation upon checkout. Download links sent to email &amp; available in IDC Library immediately.
+            Instant token generation upon checkout. Download links sent to email &amp; available in TrueMindLabs Library immediately.
           </p>
 </div>
 </div>

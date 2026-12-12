@@ -2,8 +2,8 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
 export const metadata = {
-  title: 'Contact Us | india digital creation',
-  description: 'Get in touch with the india digital creation team.',
+  title: 'Contact Us | TrueMindLabs',
+  description: 'Get in touch with the TrueMindLabs team.',
 };
 
 export default function ContactPage() {
@@ -23,8 +23,8 @@ export default function ContactPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-space-lg">
               <div className="flex flex-col gap-2">
                 <h3 className="font-label-md uppercase tracking-wider text-surface-tint">Email Support</h3>
-                <a href="mailto:support@indiadigitalcreation.com" className="font-body-md font-bold text-text-editorial hover:text-surface-tint transition-colors">
-                  support@indiadigitalcreation.com
+                <a href="mailto:support@truemindlabs.com" className="font-body-md font-bold text-text-editorial hover:text-surface-tint transition-colors">
+                  support@truemindlabs.com
                 </a>
                 <p className="font-body-sm text-text-muted">We typically reply within 24 hours.</p>
               </div>
@@ -32,7 +32,7 @@ export default function ContactPage() {
               <div className="flex flex-col gap-2">
                 <h3 className="font-label-md uppercase tracking-wider text-surface-tint">Operating Address</h3>
                 <p className="font-body-md text-text-editorial font-medium">
-                  india digital creation
+                  TrueMindLabs
                 </p>
                 <p className="font-body-sm text-text-muted">
                   Bangalore, Karnataka, India<br />

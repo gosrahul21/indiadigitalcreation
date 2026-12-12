@@ -39,15 +39,10 @@ export default function Header() {
 
           <Link href="/" className="flex items-center gap-2 sm:gap-space-sm min-w-0 group">
             <div className="w-8 h-8 rounded bg-surface-tint text-on-primary flex items-center justify-center font-label-md font-bold text-label-md tracking-wider transition-transform group-hover:rotate-3 shadow-md shrink-0">
-              IDC
+              TML
             </div>
             <span className="font-headline-sm text-[15px] sm:text-[18px] uppercase tracking-wider text-text-editorial truncate">
-              <span className="hidden sm:inline">India Digital </span>
-              <span className="sm:hidden">IDC </span>
-              <span className="text-surface-tint">
-                <span className="hidden sm:inline">creation</span>
-                <span className="sm:hidden">Store</span>
-              </span>
+              TrueMind<span className="text-surface-tint">Labs</span>
             </span>
           </Link>
         </div>

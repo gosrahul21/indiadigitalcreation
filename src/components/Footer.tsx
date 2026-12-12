@@ -5,7 +5,7 @@ export default function Footer() {
     <footer className="w-full max-w-full overflow-x-clip bg-surface-deep border-t border-border-subtle">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-margin-mobile lg:px-margin-desktop py-space-2xl sm:py-space-3xl">
         <div className="border-b border-border-subtle pb-space-xl sm:pb-space-2xl mb-space-xl sm:mb-space-2xl">
-          <h2 className="font-display-hero text-display-hero-mobile md:text-display-hero text-text-editorial uppercase leading-tight tracking-tight break-words">india digital creation</h2>
+          <h2 className="font-display-hero text-display-hero-mobile md:text-display-hero text-text-editorial uppercase leading-tight tracking-tight break-words">TrueMindLabs</h2>
           <p className="font-headline-sm text-headline-sm text-text-muted mt-space-sm italic">Ideas worth keeping. Knowledge worth owning.</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-space-xl border-b border-border-subtle pb-space-3xl mb-space-2xl">
@@ -21,7 +21,7 @@ export default function Footer() {
           <div className="lg:col-span-3">
             <h3 className="font-label-md text-label-md uppercase text-primary-container tracking-wider mb-space-md">Company</h3>
             <ul className="space-y-space-sm font-body-sm text-body-sm text-text-muted">
-              <li className="hover:text-text-editorial transition-colors"><Link href="#">About IDC</Link></li>
+              <li className="hover:text-text-editorial transition-colors"><Link href="#">About TrueMindLabs</Link></li>
               <li className="hover:text-text-editorial transition-colors"><Link href="/contact">Contact Us</Link></li>
             </ul>
           </div>
@@ -47,7 +47,7 @@ export default function Footer() {
           <div className="flex flex-wrap items-center gap-space-xs text-text-muted">
             <span>Instant digital delivery</span><span>•</span><span>Protected download links</span><span>•</span><span>No physical shipping required</span>
           </div>
-          <div>© {new Date().getFullYear()} india digital creation. All rights reserved.</div>
+          <div>© {new Date().getFullYear()} TrueMindLabs. All rights reserved.</div>
         </div>
       </div>
     </footer>

@@ -35,7 +35,7 @@ export default function ProductHeroGallery({
             <div className="flex items-stretch shadow-2xl max-w-full">
               <div className="w-4 sm:w-5 md:w-7 bg-surface-container-highest flex flex-col justify-between items-center py-4 sm:py-6 px-0.5 shadow-inner shrink-0">
                 <span className="font-label-sm text-[7px] sm:text-[8px] uppercase tracking-widest text-text-muted [writing-mode:vertical-rl] rotate-180">
-                  IDC STUDIO
+                  TML STUDIO
                 </span>
                 <span className="font-headline-sm text-[9px] sm:text-[11px] font-bold text-text-editorial [writing-mode:vertical-rl] rotate-180 tracking-widest">
                   DIGITAL EDITION

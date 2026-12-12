@@ -36,7 +36,13 @@ function RetryContent() {
           process.env.NEXT_PUBLIC_CASHFREE_ENV ||
           (process.env.NODE_ENV === "production" ? "production" : "sandbox");
         const cashfree = await load({ mode: mode as any });
-        cashfree.checkout({ paymentSessionId: data.payment_session_id });
+        if (!cashfree) {
+          throw new Error("Unable to load Cashfree checkout. Please disable adblockers and try again.");
+        }
+        await cashfree.checkout({
+          paymentSessionId: data.payment_session_id,
+          redirectTarget: "_self",
+        });
       } else {
         setError(data.error || "Failed to initialize retry session. Please try again.");
       }

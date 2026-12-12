@@ -5,6 +5,7 @@ import {
   resolveBaseUrl,
   resolveDodoProduct,
 } from "@/lib/dodo";
+import { createCashfreeOrder } from "@/lib/cashfree";
 
 export async function POST(req: Request) {
   try {
@@ -73,53 +74,50 @@ export async function POST(req: Request) {
 
     // Generate a unique Cashfree order ID by appending a timestamp to the original DB order ID
     const cashfreeOrderId = `${dbOrder.id}_R${Date.now()}`;
+    const retryAmount = dbOrder.totalAmount > 0 ? dbOrder.totalAmount : 299.0;
 
-    const options = {
-      method: "POST",
-      headers: {
-        accept: "application/json",
-        "content-type": "application/json",
-        "x-api-version": "2023-08-01",
-        "x-client-id": process.env.CASHFREE_APP_ID || "",
-        "x-client-secret": process.env.CASHFREE_SECRET_KEY || "",
-      },
-      body: JSON.stringify({
-        order_id: cashfreeOrderId,
-        customer_details: {
-          customer_id: dbOrder.userId || "cust_" + Date.now(),
-          customer_phone: dbOrder.customerPhone || "9999999999",
-          customer_name: dbOrder.customerName || "Customer",
-          customer_email: dbOrder.customerEmail || "customer@example.com",
-        },
-        order_meta: {
-          return_url: `${baseUrl}/checkout/success?order_id=${dbOrder.id}&gateway=cashfree`,
-          notify_url: `${baseUrl}/api/webhooks/cashfree`,
-        },
-        order_amount: dbOrder.totalAmount || 299.0,
-        order_currency: "INR",
-      }),
-    };
+    const cfResult = await createCashfreeOrder({
+      orderId: cashfreeOrderId,
+      amount: retryAmount,
+      customerId: dbOrder.userId || "cust_" + Date.now(),
+      customerPhone: dbOrder.customerPhone,
+      customerName: dbOrder.customerName || "Customer",
+      customerEmail: dbOrder.customerEmail || "customer@example.com",
+      returnUrl: `${baseUrl}/checkout/success?order_id=${dbOrder.id}&gateway=cashfree`,
+      notifyUrl: `${baseUrl}/api/webhooks/cashfree`,
+    });
 
-    const defaultApiUrl =
-      process.env.NODE_ENV === "production"
-        ? "https://api.cashfree.com/pg"
-        : "https://sandbox.cashfree.com/pg";
-    const apiUrl = process.env.CASHFREE_API_URL || defaultApiUrl;
-    const response = await fetch(`${apiUrl}/orders`, options);
-
-    if (!response.ok) {
-      const err = await response.json();
-      console.error("Cashfree Retry Order Error:", err);
+    if (!cfResult.ok) {
+      console.error("Cashfree Retry Order Error:", cfResult.data);
       return NextResponse.json(
-        { error: "Failed to create retry order", details: err },
+        { error: "Failed to create retry order", details: cfResult.data },
         { status: 500 }
       );
     }
 
-    const data = await response.json();
+    const data = cfResult.data;
+
+    await prisma.order.update({
+      where: { id: dbOrder.id },
+      data: { status: "PENDING" },
+    });
+
+    await prisma.transaction
+      .create({
+        data: {
+          orderId: dbOrder.id,
+          cashfreeOrderId,
+          paymentSessionId: data.payment_session_id,
+          status: "PENDING",
+          paymentMethod: "CASHFREE",
+          amount: retryAmount,
+        },
+      })
+      .catch(() => null);
+
     return NextResponse.json({
       gateway: "cashfree",
-      cashfree_mode: apiUrl.includes("sandbox") ? "sandbox" : "production",
+      cashfree_mode: cfResult.mode,
       ...data,
     });
   } catch (error) {
