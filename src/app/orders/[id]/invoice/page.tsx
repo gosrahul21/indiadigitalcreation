@@ -21,9 +21,9 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
   }
 
   const order = await prisma.order.findUnique({
-    where: { 
+    where: {
       id: id,
-      userId: user.id 
+      userId: user.id
     },
     include: {
       orderItems: {
@@ -41,7 +41,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
   return (
     <div className="bg-surface-lowest text-text-editorial min-h-screen font-body-md py-space-4xl print:py-0">
       <div className="max-w-[800px] mx-auto bg-surface-container-lowest p-space-4xl shadow-xl print:shadow-none print:p-0">
-        
+
         {/* Header */}
         <div className="flex justify-between items-start border-b-2 border-text-editorial pb-space-xl mb-space-2xl">
           <div>
@@ -51,7 +51,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
           <div className="text-right">
             <p className="font-label-sm uppercase tracking-wider text-text-muted mb-1">Invoice Number</p>
             <p className="font-headline-sm font-medium">#{order.id.substring(order.id.length - 8).toUpperCase()}</p>
-            
+
             <p className="font-label-sm uppercase tracking-wider text-text-muted mt-space-sm mb-1">Date of Issue</p>
             <p className="font-body-md font-medium">
               {new Date(order.createdAt).toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}
@@ -71,7 +71,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
             <p className="font-label-sm uppercase tracking-wider text-text-muted mb-space-xs border-b border-border-subtle pb-1 inline-block">Issued By</p>
             <p className="font-body-md font-bold mt-space-xs">india digital creation</p>
             <p className="font-body-md text-text-muted">Bangalore, Karnataka</p>
-            <p className="font-body-md text-text-muted">contact@indiadigitalcreatives.com</p>
+            <p className="font-body-md text-text-muted">contact@indiadigitalcreation.com</p>
           </div>
         </div>
 

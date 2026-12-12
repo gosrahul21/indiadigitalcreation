@@ -12,10 +12,10 @@ export default function TermsPage() {
       <main className="w-full min-h-screen pt-24 pb-16 bg-surface text-on-surface">
         <div className="max-w-4xl mx-auto px-margin-mobile md:px-margin-desktop">
           <h1 className="font-headline-lg text-headline-lg text-text-editorial mb-space-lg">Terms & Conditions</h1>
-          
+
           <div className="bg-surface-card p-space-xl border border-border-subtle shadow-sm prose prose-invert max-w-none">
             <p className="font-body-md text-text-muted mb-6">Last updated: {new Date().toLocaleDateString('en-IN')}</p>
-            
+
             <h2 className="font-headline-sm text-text-editorial mt-8 mb-4">1. Introduction</h2>
             <p className="font-body-md text-text-muted mb-4">
               Welcome to india digital creation. By accessing or using our website, you agree to be bound by these Terms and Conditions and our Privacy Policy.
@@ -38,7 +38,7 @@ export default function TermsPage() {
 
             <h2 className="font-headline-sm text-text-editorial mt-8 mb-4">5. Contact Information</h2>
             <p className="font-body-md text-text-muted mb-4">
-              If you have any questions about these Terms, please contact us at support@indiadigitalcreatives.com.
+              If you have any questions about these Terms, please contact us at support@indiadigitalcreation.com.
             </p>
           </div>
         </div>

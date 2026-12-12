@@ -32,7 +32,7 @@ export default function Header() {
             IDC
           </div>
           <span className="font-headline-sm text-[18px] uppercase tracking-wider text-text-editorial hidden sm:inline-block">
-            India Digital <span className="text-surface-tint">Creatives</span>
+            India Digital <span className="text-surface-tint">creation</span>
           </span>
         </Link>
         <nav
@@ -99,9 +99,8 @@ export default function Header() {
                   setMenuOpen(!menuOpen);
                 }
               }}
-              className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors ${
-                session ? "bg-surface-tint" : "bg-primary"
-              }`}
+              className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors ${session ? "bg-surface-tint" : "bg-primary"
+                }`}
               title={session ? "Account Menu" : "Login"}
             >
               <span className={`material-symbols-outlined text-[18px] ${session ? "text-surface-container-lowest" : "text-on-primary"}`}>
@@ -116,7 +115,7 @@ export default function Header() {
                   <div className="font-label-md text-label-md text-text-editorial truncate">{session.user?.name}</div>
                   <div className="font-body-sm text-body-sm text-text-muted truncate">{session.user?.email}</div>
                 </div>
-                
+
                 {(session.user as any)?.role === "ADMIN" && (
                   <Link href="/admin" className="px-space-sm py-space-xs font-label-md text-label-md uppercase tracking-wider text-primary-container hover:bg-surface-card transition-colors flex items-center gap-2">
                     <span className="material-symbols-outlined text-[18px]">admin_panel_settings</span>

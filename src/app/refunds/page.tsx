@@ -12,7 +12,7 @@ export default function RefundsPage() {
       <main className="w-full min-h-screen pt-24 pb-16 bg-surface text-on-surface">
         <div className="max-w-4xl mx-auto px-margin-mobile md:px-margin-desktop">
           <h1 className="font-headline-lg text-headline-lg text-text-editorial mb-space-lg">Refunds & Cancellations</h1>
-          
+
           <div className="bg-surface-card p-space-xl border border-border-subtle shadow-sm prose prose-invert max-w-none">
             <h2 className="font-headline-sm text-text-editorial mt-4 mb-4">Digital Products Policy</h2>
             <p className="font-body-md text-text-muted mb-4">
@@ -36,7 +36,7 @@ export default function RefundsPage() {
 
             <h2 className="font-headline-sm text-text-editorial mt-8 mb-4">Requesting Support</h2>
             <p className="font-body-md text-text-muted mb-4">
-              If you experience any technical issues downloading or opening your purchased files, please reach out to us at <strong>support@indiadigitalcreatives.com</strong> within 7 days of your purchase. We are committed to ensuring you get access to the files you paid for.
+              If you experience any technical issues downloading or opening your purchased files, please reach out to us at <strong>support@indiadigitalcreation.com</strong> within 7 days of your purchase. We are committed to ensuring you get access to the files you paid for.
             </p>
           </div>
         </div>
