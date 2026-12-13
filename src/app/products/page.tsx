@@ -187,9 +187,9 @@ export default function AllProductsPage() {
 {/*  Library Pledge Callout  */}
 <div className="bg-surface-canvas p-space-md text-on-surface space-y-space-xs">
 <span className="material-symbols-outlined text-primary-container text-2xl">verified_user</span>
-<h5 className="font-headline-sm text-headline-sm text-text-editorial leading-tight">Permanent Ownership Pledge</h5>
+<h5 className="font-headline-sm text-headline-sm text-text-editorial leading-tight">Lifetime Access</h5>
 <p className="font-body-sm text-body-sm text-text-muted">
-            All purchases trigger instant file token creation. Free updates distributed indefinitely to your verified TrueMindLabs library.
+            Download your files anytime from your TrueMindLabs library.
           </p>
 </div>
 </aside>
@@ -550,9 +550,9 @@ export default function AllProductsPage() {
 <span className="material-symbols-outlined text-primary-container text-2xl">bolt</span>
 </div>
 <div className="space-y-1">
-<h4 className="font-label-md text-label-md uppercase text-text-editorial tracking-wider">Zero Latency Delivery</h4>
+<h4 className="font-label-md text-label-md uppercase text-text-editorial tracking-wider">Instant Delivery</h4>
 <p className="font-body-sm text-body-sm text-text-muted">
-            Instant token generation upon checkout. Download links sent to email &amp; available in TrueMindLabs Library immediately.
+            Download links are sent to your email and available in your TrueMindLabs Library right after payment.
           </p>
 </div>
 </div>
@@ -561,7 +561,7 @@ export default function AllProductsPage() {
 <span className="material-symbols-outlined text-primary-container text-2xl">all_inclusive</span>
 </div>
 <div className="space-y-1">
-<h4 className="font-label-md text-label-md uppercase text-text-editorial tracking-wider">Perpetual Studio Access</h4>
+<h4 className="font-label-md text-label-md uppercase text-text-editorial tracking-wider">Download Anytime</h4>
 <p className="font-body-sm text-body-sm text-text-muted">
             No recurring subscriptions or locked walls. Download original files as often as needed across devices.
           </p>

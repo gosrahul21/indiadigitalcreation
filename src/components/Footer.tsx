@@ -47,10 +47,10 @@ export default function Footer() {
             </ul>
           </div>
           <div className="lg:col-span-3">
-            <h3 className="font-label-md text-label-md uppercase text-text-editorial tracking-wider mb-space-xs">GET THE GOOD STUFF</h3>
-            <p className="font-body-sm text-body-sm text-text-muted mb-space-md">Curated releases, design dissertations, and studio drops.</p>
+            <h3 className="font-label-md text-label-md uppercase text-text-editorial tracking-wider mb-space-xs">Stay Updated</h3>
+            <p className="font-body-sm text-body-sm text-text-muted mb-space-md">Get notified when new guides and bundles are released.</p>
             <form className="flex flex-col gap-space-xs">
-              <input className="w-full bg-surface-canvas border border-border-subtle px-space-sm py-space-xs font-body-sm text-body-sm text-text-editorial placeholder:text-text-muted focus:outline-none focus:border-border-active" placeholder="Your direct email" type="email" />
+              <input className="w-full bg-surface-canvas border border-border-subtle px-space-sm py-space-xs font-body-sm text-body-sm text-text-editorial placeholder:text-text-muted focus:outline-none focus:border-border-active" placeholder="Your email address" type="email" />
               <button className="w-full bg-primary-container text-on-primary-fixed font-label-lg text-label-lg uppercase tracking-wider py-space-xs font-bold hover:bg-surface-tint transition-colors flex items-center justify-center gap-space-2xs" type="submit">
                 <span>SUBSCRIBE</span><span>→</span>
               </button>
@@ -59,7 +59,7 @@ export default function Footer() {
         </div>
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md font-label-sm text-label-sm uppercase tracking-wider text-text-muted">
           <div className="flex flex-wrap items-center gap-space-xs text-text-muted">
-            <span>Instant digital delivery</span><span>•</span><span>Protected download links</span><span>•</span><span>No physical shipping required</span>
+            <span>Instant digital delivery</span><span>•</span><span>Secure checkout</span>
           </div>
           <div>© {new Date().getFullYear()} TrueMindLabs. All rights reserved.</div>
         </div>

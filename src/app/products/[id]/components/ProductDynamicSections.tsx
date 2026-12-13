@@ -101,7 +101,7 @@ export default function ProductDynamicSections({ productSlug }: { productSlug: s
                 <div key={idx} className="bg-surface-deep p-space-lg flex flex-col justify-between gap-space-lg hover:-translate-y-1 transition-transform shadow-lg group">
                   <div className="space-y-space-md">
                     <div className="flex items-center justify-between">
-                      <span className="font-label-sm text-label-sm font-mono text-primary-container bg-surface-canvas px-2 py-1">0{idx + 1} / ITEM</span>
+                      <span className="font-label-sm text-label-sm font-mono text-primary-container bg-surface-canvas px-2 py-1">0{idx + 1}</span>
                       <span className="material-symbols-outlined text-text-muted group-hover:text-primary-container transition-colors text-[24px]">
                         {item.icon || 'star'}
                       </span>
@@ -231,7 +231,7 @@ export default function ProductDynamicSections({ productSlug }: { productSlug: s
                 <span className="material-symbols-outlined text-primary-container transition-transform group-open:rotate-180 shrink-0">expand_more</span>
               </summary>
               <div className="pt-space-sm font-body-md text-body-md text-text-muted leading-relaxed">
-                Right after your payment succeeds, you&apos;ll be redirected to your secure download vault with instant one-click download buttons. If you sign in with Google or save your Order ID, you can also re-download anytime from My Orders.
+                Right after payment, your download links appear right away — and we also send a copy to your email so you can re-download anytime.
               </div>
             </details>
             <details className="group bg-surface-container p-space-md cursor-pointer transition-colors open:bg-surface-container-high">
@@ -240,7 +240,7 @@ export default function ProductDynamicSections({ productSlug }: { productSlug: s
                 <span className="material-symbols-outlined text-primary-container transition-transform group-open:rotate-180 shrink-0">expand_more</span>
               </summary>
               <div className="pt-space-sm font-body-md text-body-md text-text-muted leading-relaxed">
-                Yes. All digital files are delivered DRM-free so you can download, view, or print them anytime on mobile phones, tablets, laptops, or desktop computers.
+                Yes. You can download, read, or print your files anytime on any phone, tablet, or computer.
               </div>
             </details>
 
@@ -280,7 +280,7 @@ export default function ProductDynamicSections({ productSlug }: { productSlug: s
               <img className="max-w-full max-h-full object-contain shadow-xl" alt="High-resolution zoomed view" src={zoomImage} />
             </div>
             <div className="mt-space-sm text-center font-mono text-[11px] text-text-muted uppercase">
-              High-Res Preview • TrueMindLabs
+              Preview
             </div>
           </div>
         </div>

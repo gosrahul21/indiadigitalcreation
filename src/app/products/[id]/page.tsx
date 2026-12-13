@@ -58,28 +58,19 @@ export default async function ProductDetailPage({
       />
       <main className="w-full max-w-full overflow-x-clip bg-surface min-h-screen">
         <div className="flex flex-col w-full bg-surface text-on-surface">
-          {/* DEDICATED OVERLINE BAR */}
-          <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-margin-mobile lg:px-margin-desktop pt-space-md sm:pt-space-lg pb-space-xs sm:pb-space-sm flex flex-wrap items-center justify-between gap-space-xs font-label-sm text-label-sm uppercase tracking-widest text-text-muted">
-            <div className="flex items-center gap-space-xs min-w-0">
+          {/* CLEAN TOP BACK LINK */}
+          <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-margin-mobile lg:px-margin-desktop pt-space-md sm:pt-space-lg pb-space-xs sm:pb-space-sm flex items-center justify-between font-label-sm text-label-sm uppercase tracking-widest text-text-muted">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-space-xs hover:text-text-editorial transition-colors"
+            >
               <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-surface-tint text-on-primary font-bold tracking-wider">
                 TML
               </span>
-              <span className="text-text-editorial font-semibold truncate">
+              <span className="text-text-editorial font-semibold">
                 TrueMindLabs
               </span>
-              <span>•</span>
-              <span className="text-primary-container truncate">
-                Digital Edition
-              </span>
-            </div>
-            <div className="hidden sm:flex items-center gap-space-md">
-              <span className="flex items-center gap-1 text-primary-container font-bold">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
-                INSTANT DIGITAL DELIVERY
-              </span>
-              <span className="text-border-subtle">•</span>
-              <span>LIFETIME ACCESS</span>
-            </div>
+            </Link>
           </div>
 
           {/* SECTION 1: DUAL COLUMN HERO PURCHASE SUITE */}
@@ -128,11 +119,8 @@ export default async function ProductDetailPage({
                     </div>
                   </div>
                   <div className="text-right flex flex-col items-end">
-                    <span className="font-label-sm text-label-sm uppercase tracking-widest text-text-muted">
-                      Instant Access
-                    </span>
-                    <span className="font-label-sm text-[11px] text-text-editorial font-mono">
-                      INR / Global USD
+                    <span className="font-label-sm text-label-sm uppercase tracking-wider text-text-muted">
+                      Instant Download
                     </span>
                   </div>
                 </div>
@@ -149,8 +137,7 @@ export default async function ProductDetailPage({
                       <strong className="font-semibold text-primary">
                         Instant Download:
                       </strong>{" "}
-                      Access your files immediately after payment — no waiting, no
-                      shipping.
+                      Get your files immediately after payment.
                     </span>
                   </div>
                   <div className="flex items-start gap-space-xs">
@@ -159,9 +146,9 @@ export default async function ProductDetailPage({
                     </span>
                     <span>
                       <strong className="font-semibold text-text-editorial">
-                        Use Anywhere:
+                        Read Anywhere:
                       </strong>{" "}
-                      Download, read, or print anytime across phone, tablet, or laptop.
+                      Open or print anytime on phone, tablet, or laptop.
                     </span>
                   </div>
                   <div className="flex items-start gap-space-xs">
@@ -170,9 +157,9 @@ export default async function ProductDetailPage({
                     </span>
                     <span>
                       <strong className="font-semibold text-text-editorial">
-                        256-Bit SSL Checkout:
+                        Secure Payment:
                       </strong>{" "}
-                      UPI, Cards, NetBanking, Apple Pay &amp; Global Cards accepted.
+                      UPI, Cards, NetBanking &amp; Apple Pay accepted.
                     </span>
                   </div>
                   <div className="pt-2 border-t border-border-subtle flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-label-sm uppercase tracking-wider">
@@ -186,7 +173,7 @@ export default async function ProductDetailPage({
                       href="/contact"
                       className="text-text-muted hover:text-primary-container transition-colors"
                     >
-                      Need Help? Contact Support
+                      Contact Support
                     </Link>
                     <a
                       href={getWhatsAppSupportUrl(
@@ -207,42 +194,6 @@ export default async function ProductDetailPage({
                     <ProductDescription text={product.description} />
                   </div>
                 )}
-
-                {/* Honest Digital Spec Grid */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-space-xs pt-space-xs font-mono text-[11px] text-text-muted uppercase">
-                  <div className="bg-surface-container-low p-2.5">
-                    <span className="block text-[9px] text-text-muted">
-                      Delivery
-                    </span>
-                    <span className="text-text-editorial font-bold">
-                      Instant Link
-                    </span>
-                  </div>
-                  <div className="bg-surface-container-low p-2.5">
-                    <span className="block text-[9px] text-text-muted">
-                      Formats
-                    </span>
-                    <span className="text-text-editorial font-bold truncate block">
-                      {formats.length > 0 ? formats.join(" / ") : "PDF"}
-                    </span>
-                  </div>
-                  <div className="bg-surface-container-low p-2.5">
-                    <span className="block text-[9px] text-text-muted">
-                      Access
-                    </span>
-                    <span className="text-text-editorial font-bold">
-                      Lifetime
-                    </span>
-                  </div>
-                  <div className="bg-surface-container-low p-2.5">
-                    <span className="block text-[9px] text-text-muted">
-                      Support
-                    </span>
-                    <span className="text-text-editorial font-bold">
-                      Email &amp; WhatsApp
-                    </span>
-                  </div>
-                </div>
               </div>
             </div>
           </section>

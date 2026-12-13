@@ -106,12 +106,14 @@ function SuccessContent() {
                 orderData?.status === "FAILED" ? "bg-error text-on-error" : 
                 "bg-[#f59e0b] text-white"
               }`}>
-                {orderData?.status === "PAID" ? "Payment Cleared" : 
+                {orderData?.status === "PAID" ? "Payment Confirmed" : 
                  orderData?.status === "FAILED" ? "Payment Failed" : "Payment Pending"}
               </span>
-              <span className="font-label-sm text-label-sm text-text-muted uppercase tracking-wider">
-                • Order #{orderId || "TEST-ORDER"}
-              </span>
+              {orderId && (
+                <span className="font-label-sm text-label-sm text-text-muted uppercase tracking-wider">
+                  • Order #{orderId}
+                </span>
+              )}
             </div>
             <h1 className="font-display-hero text-headline-lg md:text-display-hero text-text-editorial font-bold tracking-tight">
               {orderData?.status === "PAID" ? "THANK YOU." : 
@@ -119,10 +121,10 @@ function SuccessContent() {
             </h1>
             <p className="font-body-lg text-body-lg text-text-muted max-w-xl">
               {orderData?.status === "PAID" 
-                ? "Your payment was successful. Your files are ready to download below." 
+                ? "Your payment is confirmed. Download your files below." 
                 : orderData?.status === "FAILED"
-                ? "Your payment could not be processed. No money was deducted. Please try again."
-                : "We are verifying your payment status with the gateway. This usually takes a few seconds..."}
+                ? "Your payment could not be completed. No money was deducted."
+                : "Confirming your payment. This usually takes a few seconds..."}
             </p>
             {(orderData?.status === "FAILED" || orderData?.status === "PENDING") && orderData?.products?.[0]?.slug && (
               <div className="pt-space-md">
@@ -136,55 +138,46 @@ function SuccessContent() {
               </div>
             )}
           </div>
-          <div className="bg-surface-deep p-space-md flex flex-col space-y-space-2xs z-10 shrink-0">
-            <span className="font-label-sm text-label-sm uppercase text-text-muted">Save your Order ID</span>
-            <code className="font-label-md text-label-md text-surface-tint tracking-widest bg-surface-container-lowest px-space-sm py-space-2xs select-all">
-              {orderId ? orderId.substring(0, 16) : "test_order_id_123"}
-            </code>
-            <span className="font-body-sm text-body-sm text-text-muted">You can use this later to re-download files.</span>
-          </div>
+          {orderId && (
+            <div className="bg-surface-deep p-space-md flex flex-col space-y-space-2xs z-10 shrink-0">
+              <span className="font-label-sm text-label-sm uppercase text-text-muted">Order ID</span>
+              <code className="font-label-md text-label-md text-surface-tint tracking-widest bg-surface-container-lowest px-space-sm py-space-2xs select-all">
+                {orderId.substring(0, 16)}
+              </code>
+              <span className="font-body-sm text-body-sm text-text-muted">Save this to re-download later.</span>
+            </div>
+          )}
         </div>
 
-        {/* SECURE DOWNLOAD VAULT TILES */}
+        {/* DOWNLOADS */}
         <div className="flex flex-col space-y-space-md">
           <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-2">
             <h2 className="font-headline-md text-headline-md text-text-editorial">
               Your Files ({orderData?.products ? orderData.products.length : 0})
             </h2>
-            <span className="font-label-sm text-label-sm uppercase text-text-muted tracking-wider">
-              Download Anytime • No Expiration
-            </span>
           </div>
 
           {loading ? (
-            <div className="p-space-xl bg-surface-card text-center text-text-muted font-mono text-label-md animate-pulse">
-              [ LOADING YOUR FILES... ]
+            <div className="p-space-xl bg-surface-card text-center text-text-muted text-body-sm animate-pulse">
+              Loading your files...
             </div>
           ) : orderData?.status === "PENDING" ? (
-            <div className="p-space-xl bg-surface-card text-center text-[#f59e0b] font-mono text-label-md animate-pulse border border-[#f59e0b]/20">
-              [ VERIFYING PAYMENT... ]
+            <div className="p-space-xl bg-surface-card text-center text-[#f59e0b] text-body-sm animate-pulse border border-[#f59e0b]/20">
+              Confirming payment...
             </div>
           ) : orderData?.status === "FAILED" ? (
-            <div className="p-space-xl bg-error-container text-center text-on-error-container font-mono text-label-md border border-error">
-              [ ACCESS DENIED: PAYMENT FAILED ]
+            <div className="p-space-xl bg-error-container text-center text-on-error-container text-body-sm border border-error">
+              Payment failed. Please try again.
             </div>
           ) : orderData && orderData.products.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-desktop">
               {orderData.products.map((prod) => (
                 <div key={prod.id} className="bg-surface-card p-space-lg flex flex-col justify-between space-y-space-lg shadow-lg hover:bg-surface-card-hover transition-colors">
                   <div className="flex flex-col space-y-space-xs">
-                    <div className="flex items-center justify-between">
-                      <span className="px-space-xs py-0.5 bg-surface-container text-text-editorial font-label-sm text-label-sm uppercase">
-                        Digital Product
-                      </span>
-                      <span className="font-label-sm text-label-sm text-surface-tint">Ready to Download</span>
-                    </div>
-                    <h3 className="font-headline-sm text-headline-sm text-text-editorial line-clamp-1">
+                    <span className="font-label-sm text-label-sm uppercase text-surface-tint">Ready to Download</span>
+                    <h3 className="font-headline-sm text-headline-sm text-text-editorial line-clamp-2">
                       {prod.title}
                     </h3>
-                    <p className="font-body-sm text-body-sm text-text-muted">
-                      Your files are secure and ready. Click below to download.
-                    </p>
                   </div>
 
                   <div className="flex flex-col gap-2">
@@ -218,7 +211,7 @@ function SuccessContent() {
             </div>
           ) : (
             <div className="p-space-lg bg-surface-card text-text-muted font-body-md text-center">
-              No products found attached to this order ID. If this was a test transaction, make sure your order exists in the database.
+              We couldn&apos;t find files for this order. Please check your Order ID or contact support.
             </div>
           )}
         </div>

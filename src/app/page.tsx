@@ -42,7 +42,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                     <span className="italic font-headline-lg text-primary-container font-normal lowercase tracking-normal">worth</span> Keeping.
                   </h1>
                   <p className="font-body-lg text-body-lg text-text-muted max-w-xl">
-                    Books, ebooks, operational guides and creative design systems engineered to help you master modern craft and launch your ventures.
+                    Practical guides, workbooks, and digital resources you can download and use right away.
                   </p>
                   <div className="pt-space-md flex flex-col sm:flex-row items-stretch sm:items-center gap-space-md">
                     <Link className="inline-flex items-center justify-center gap-space-xs px-space-xl py-space-md bg-primary-container text-on-primary-fixed font-label-lg text-label-lg uppercase tracking-wider shadow-lg hover:bg-surface-tint transition-all group" href="#featured-products">
@@ -69,7 +69,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                               className="absolute inset-0 w-full h-full object-cover mix-blend-overlay opacity-50 group-hover:opacity-80 transition-opacity" 
                             />
                             <div className="relative z-10 flex justify-between items-start">
-                              <span className="bg-primary-container text-on-primary-fixed font-label-sm text-label-sm uppercase px-1.5 py-0.5">FOLIO #01</span>
+                              <span className="bg-primary-container text-on-primary-fixed font-label-sm text-label-sm uppercase px-1.5 py-0.5">{heroProduct1.category || 'Featured'}</span>
                               <span className="font-headline-sm text-headline-sm text-text-editorial font-bold">₹{heroProduct1.price}</span>
                             </div>
                             <div className="relative z-10 bg-surface-deep/80 backdrop-blur-sm p-2 -mx-2 -mb-2 border-t border-border-subtle">
@@ -92,7 +92,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                               className="absolute inset-0 w-full h-full object-cover mix-blend-screen opacity-40 group-hover:opacity-70 transition-opacity" 
                             />
                             <div className="relative z-10 flex justify-between items-start">
-                              <span className="bg-surface-card text-text-editorial font-label-sm text-label-sm uppercase px-1.5 py-0.5">NOTION OS</span>
+                              <span className="bg-surface-card text-text-editorial font-label-sm text-label-sm uppercase px-1.5 py-0.5">{heroProduct2.category || 'Popular'}</span>
                               <span className="font-headline-sm text-headline-sm text-primary-container font-bold">₹{heroProduct2.price}</span>
                             </div>
                             <div className="relative z-10 bg-surface-container-high/80 backdrop-blur-sm p-2 -mx-2 -mb-2 border-t border-border-subtle">
@@ -108,8 +108,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                     <div className="absolute bottom-3 left-3 sm:-bottom-4 sm:-left-4 z-30 bg-surface-deep p-2.5 sm:p-space-sm shadow-2xl flex items-center gap-space-xs border border-border-subtle max-w-[calc(100%-1.5rem)]">
                       <span className="material-symbols-outlined text-primary-container text-[24px]">verified_user</span>
                       <div className="flex flex-col">
-                        <span className="font-label-sm text-label-sm uppercase text-text-editorial tracking-wider">100% DRM-Free</span>
-                        <span className="font-label-sm text-label-sm text-text-muted">Instant PDF, ePub & Files</span>
+                        <span className="font-label-sm text-label-sm uppercase text-text-editorial tracking-wider">Instant Access</span>
+                        <span className="font-label-sm text-label-sm text-text-muted">Download anytime, on any device</span>
                       </div>
                     </div>
                   </div>

@@ -138,12 +138,6 @@ function CheckoutContent() {
   const price = isIndia
     ? inrBasePrice + upsellTotal
     : Number((basePrice + upsellTotal).toFixed(2));
-  const originalPrice = isIndia
-    ? Math.round(inrBasePrice * 1.5)
-    : Number((basePrice * 1.5).toFixed(2));
-  const discountAmount = isIndia
-    ? originalPrice - inrBasePrice
-    : Number((originalPrice - basePrice).toFixed(2));
 
   const toggleUpsell = (upsellProductId: string) => {
     setSelectedUpsellIds((prev) =>
@@ -224,14 +218,9 @@ function CheckoutContent() {
           <div className="absolute -top-3 -right-3 w-16 h-16 bg-surface-tint/5 rounded-full blur-xl pointer-events-none"></div>
           
           <header className="flex flex-col space-y-space-2xs">
-            <div className="flex items-center gap-space-xs">
-              <span className="font-label-sm text-label-sm uppercase text-surface-tint tracking-widest">[ EXPRESS FLOW ]</span>
-              <span className="text-text-muted text-body-sm">•</span>
-              <span className="font-label-sm text-label-sm text-text-muted uppercase">Zero Physical Shipping</span>
-            </div>
-            <h1 className="font-headline-lg text-headline-lg text-text-editorial tracking-tight">CHECKOUT</h1>
+            <h1 className="font-headline-lg text-headline-lg text-text-editorial tracking-tight">Checkout</h1>
             <p className="font-body-md text-body-md text-text-muted">
-              You'll get instant access to your digital files as soon as your payment is confirmed.
+              Complete your order to get instant download access.
             </p>
           </header>
 
@@ -240,15 +229,14 @@ function CheckoutContent() {
             <legend className="flex items-center justify-between w-full pb-space-xs">
               <span className="font-label-lg text-label-lg uppercase text-text-editorial tracking-wider flex items-center gap-space-xs">
                 <span className="w-5 h-5 flex items-center justify-center bg-surface-canvas text-surface-tint font-label-sm text-label-sm">01</span>
-                Customer Credentials
+                Your Details
               </span>
-              <span className="font-label-sm text-label-sm text-text-muted uppercase">Access Authentication</span>
             </legend>
             {status === "authenticated" && session?.user ? (
               <div className="flex flex-col space-y-space-md">
                 <div className="bg-surface-container-lowest p-space-md flex items-center justify-between border border-border-subtle">
                   <div>
-                    <div className="font-label-sm text-label-sm uppercase text-text-muted mb-1">Logged in securely as</div>
+                    <div className="font-label-sm text-label-sm uppercase text-text-muted mb-1">Signed in as</div>
                     <div className="font-headline-sm text-headline-sm text-text-editorial">{session.user.name}</div>
                     <div className="font-body-sm text-body-sm text-surface-tint">{session.user.email}</div>
                   </div>
@@ -256,7 +244,7 @@ function CheckoutContent() {
                 </div>
                 <div className="flex flex-col space-y-space-3xs">
                   <label className="font-label-sm text-label-sm uppercase text-text-muted" htmlFor="cust-phone-auth">
-                    Phone Number {isIndia ? "(10-digit Indian mobile)" : "(Optional)"}
+                    Mobile Number {isIndia ? "" : "(Optional)"}
                   </label>
                   <input 
                     onChange={e => setPhone(isIndia ? e.target.value.replace(/\D/g, '') : e.target.value)} 
@@ -272,31 +260,22 @@ function CheckoutContent() {
               </div>
             ) : (
               <div className="flex flex-col space-y-space-md">
-                <button type="button" onClick={() => signIn("google")} className="w-full bg-surface-variant hover:bg-surface-bright text-text-editorial font-label-md text-label-md uppercase py-space-sm flex items-center justify-center gap-2 border border-border-subtle transition-colors shadow-sm">
-                  <svg className="w-5 h-5" viewBox="0 0 24 24"><path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="currentColor" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="currentColor" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="currentColor" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
-                  Login with Google to Skip
-                </button>
-                <div className="flex items-center gap-space-sm">
-                  <div className="h-px bg-border-subtle flex-1"></div>
-                  <span className="font-label-sm text-label-sm text-text-muted uppercase tracking-widest">Or Continue as Guest</span>
-                  <div className="h-px bg-border-subtle flex-1"></div>
-                </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-space-md">
                   <div className="flex flex-col space-y-space-3xs md:col-span-2">
-                    <label className="font-label-sm text-label-sm uppercase text-text-muted" htmlFor="cust-email">Email Address (Where we'll send your files)</label>
+                    <label className="font-label-sm text-label-sm uppercase text-text-muted" htmlFor="cust-email">Email Address</label>
                     <div className="relative">
-                      <input onChange={e => setEmail(e.target.value)} value={email} className="w-full bg-surface-container-lowest text-text-editorial px-space-md py-space-sm font-body-md text-body-md outline-none focus:ring-1 focus:ring-surface-tint transition-all" id="cust-email" placeholder="name@domain.com" required type="email" />
+                      <input onChange={e => setEmail(e.target.value)} value={email} className="w-full bg-surface-container-lowest text-text-editorial px-space-md py-space-sm font-body-md text-body-md outline-none focus:ring-1 focus:ring-surface-tint transition-all" id="cust-email" placeholder="you@example.com" required type="email" />
                       {email && <span className="material-symbols-outlined absolute right-space-sm top-1/2 -translate-y-1/2 text-surface-tint text-base">verified</span>}
                     </div>
-                    <span className="font-body-sm text-body-sm text-text-muted pt-1">Your download links and order receipt will be sent here.</span>
+                    <span className="font-body-sm text-body-sm text-text-muted pt-1">We&apos;ll send your download link and receipt here.</span>
                   </div>
                   <div className="flex flex-col space-y-space-3xs md:col-span-1">
-                    <label className="font-label-sm text-label-sm uppercase text-text-muted" htmlFor="cust-name">Full Legal Name</label>
-                    <input onChange={e => setName(e.target.value)} value={name} className="w-full bg-surface-container-lowest text-text-editorial px-space-md py-space-sm font-body-md text-body-md outline-none focus:ring-1 focus:ring-surface-tint transition-all" id="cust-name" placeholder="First &amp; Last Name" required type="text" />
+                    <label className="font-label-sm text-label-sm uppercase text-text-muted" htmlFor="cust-name">Full Name</label>
+                    <input onChange={e => setName(e.target.value)} value={name} className="w-full bg-surface-container-lowest text-text-editorial px-space-md py-space-sm font-body-md text-body-md outline-none focus:ring-1 focus:ring-surface-tint transition-all" id="cust-name" placeholder="Your name" required type="text" />
                   </div>
                   <div className="flex flex-col space-y-space-3xs md:col-span-1">
                     <label className="font-label-sm text-label-sm uppercase text-text-muted" htmlFor="cust-phone-guest">
-                      Phone Number {isIndia ? "" : "(Optional)"}
+                      Mobile Number {isIndia ? "" : "(Optional)"}
                     </label>
                     <input 
                       onChange={e => setPhone(isIndia ? e.target.value.replace(/\D/g, '') : e.target.value)} 
@@ -310,6 +289,10 @@ function CheckoutContent() {
                     />
                   </div>
                 </div>
+                <button type="button" onClick={() => signIn("google")} className="w-full bg-surface-variant/60 hover:bg-surface-bright text-text-muted hover:text-text-editorial font-label-sm text-label-sm uppercase py-space-xs flex items-center justify-center gap-2 border border-border-subtle transition-colors">
+                  <svg className="w-4 h-4" viewBox="0 0 24 24"><path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="currentColor" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="currentColor" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="currentColor" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+                  Or fill quickly with Google
+                </button>
               </div>
             )}
           </fieldset>
@@ -319,16 +302,13 @@ function CheckoutContent() {
             <legend className="flex items-center justify-between w-full pb-space-xs">
               <span className="font-label-lg text-label-lg uppercase text-text-editorial tracking-wider pt-4 flex items-center gap-space-xs">
                 <span className="w-5 h-5 flex items-center justify-center bg-surface-canvas text-surface-tint font-label-sm text-label-sm">02</span>
-                Billing Country &amp; Payment
-              </span>
-              <span className="flex items-center gap-1 font-label-sm text-label-sm text-surface-tint uppercase pt-4">
-                {detectingRegion ? "Detecting region..." : `${currency} Checkout`}
+                Payment
               </span>
             </legend>
 
             <div className="flex flex-col space-y-space-3xs">
               <label className="font-label-sm text-label-sm uppercase text-text-muted" htmlFor="billing-country">
-                Country / Region
+                Country
               </label>
               <select
                 id="billing-country"
@@ -344,22 +324,15 @@ function CheckoutContent() {
               </select>
             </div>
             
-            <div className="bg-surface-container-lowest p-space-md flex flex-col md:flex-row items-center gap-space-md border border-border-subtle">
-              <div className="w-16 h-16 bg-surface-canvas p-2 flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-surface-tint text-4xl">
-                  {isIndia ? "payments" : "public"}
-                </span>
-              </div>
-              <div className="flex flex-col space-y-space-2xs w-full">
-                <span className="font-headline-sm text-headline-sm text-text-editorial">
-                  {isIndia ? "Secured Indian Checkout (INR)" : "Global Secured Checkout (USD)"}
-                </span>
-                <span className="font-body-sm text-body-sm text-text-muted">
-                  {isIndia
-                    ? "Supports UPI (GPay/PhonePe), Credit/Debit Cards, NetBanking, and Wallets."
-                    : "Supports International Credit/Debit Cards, Apple Pay, Google Pay, and PayPal."}
-                </span>
-              </div>
+            <div className="bg-surface-container-lowest px-space-md py-space-sm flex items-center gap-space-sm border border-border-subtle">
+              <span className="material-symbols-outlined text-surface-tint text-xl shrink-0">
+                lock
+              </span>
+              <span className="font-body-sm text-body-sm text-text-muted">
+                {isIndia
+                  ? "Pay securely via UPI (GPay, PhonePe, Paytm), Cards, or NetBanking."
+                  : "Pay securely via Card, Apple Pay, Google Pay, or PayPal."}
+              </span>
             </div>
           </fieldset>
 
@@ -432,7 +405,7 @@ function CheckoutContent() {
               <span className="group-hover:translate-x-1 transition-transform">→</span>
             </button>
             <p className="font-body-sm text-body-sm text-text-muted text-center pt-space-2xs">
-              No shipping. Your files will be available to download immediately after payment.
+              Instant download after payment — also sent to your email.
             </p>
           </div>
         </div>
@@ -441,37 +414,30 @@ function CheckoutContent() {
         <div className="lg:col-span-5 min-w-0 flex flex-col space-y-space-lg">
           <div className="bg-surface-card p-4 sm:p-space-lg shadow-xl relative overflow-hidden">
             {loadingProduct ? (
-              <div className="p-space-xl text-center font-mono text-label-sm text-text-muted animate-pulse">
-                [ LOADING PRODUCT DETAILS... ]
+              <div className="p-space-xl text-center text-body-sm text-text-muted animate-pulse">
+                Loading order details...
               </div>
             ) : (
               <div className="flex items-start gap-3 sm:gap-space-md">
-                <div className="w-20 h-28 sm:w-28 sm:h-40 shrink-0 bg-surface-canvas overflow-hidden relative shadow-md">
+                <div className="w-20 h-28 sm:w-24 sm:h-32 shrink-0 bg-surface-canvas overflow-hidden relative shadow-md">
                   <img 
                     className="w-full h-full object-cover" 
                     src={coverImage} 
                     alt={product?.title || "Product Cover"}
                   />
-                  <span className="absolute bottom-1 right-1 bg-surface-container-lowest/90 px-1 py-0.5 font-label-sm text-label-sm uppercase text-surface-tint">
-                    Digital
-                  </span>
                 </div>
                 
                 <div className="flex flex-col justify-between flex-1 min-w-0">
                   <div>
-                    <div className="inline-block bg-surface-container-high px-space-xs py-0.5 font-label-sm text-label-sm uppercase text-text-editorial mb-space-2xs">
-                      Digital Product
+                    <div className="font-label-sm text-label-sm uppercase tracking-wider text-surface-tint mb-space-2xs">
+                      Instant PDF Download
                     </div>
                     <h2 className="font-headline-sm text-headline-sm text-text-editorial leading-tight line-clamp-2">
-                      {product?.title || "Digital Asset Edition"}
+                      {product?.title || "Digital Download"}
                     </h2>
-                    <p className="font-body-sm text-body-sm text-text-muted mt-1 line-clamp-2">
-                      {product?.description || "High-resolution digital product download"}
-                    </p>
                   </div>
-                  <div className="mt-space-md flex items-baseline gap-space-xs">
+                  <div className="mt-space-sm flex items-baseline gap-space-xs">
                     <span className="font-headline-md text-headline-md text-text-editorial font-bold">{formatMoney(basePrice, currency)}</span>
-                    <span className="font-body-sm text-body-sm text-text-muted line-through">{formatMoney(originalPrice, currency)}</span>
                   </div>
                 </div>
               </div>
@@ -483,12 +449,8 @@ function CheckoutContent() {
                 Order Summary
               </div>
               <div className="flex justify-between font-body-sm text-body-sm text-text-muted">
-                <span>Original Price (MRP)</span>
-                <span>{formatMoney(originalPrice, currency)}</span>
-              </div>
-              <div className="flex justify-between font-body-sm text-body-sm text-surface-tint">
-                <span>Discount</span>
-                <span>-{formatMoney(discountAmount, currency)}</span>
+                <span>Subtotal</span>
+                <span>{formatMoney(basePrice, currency)}</span>
               </div>
               {selectedUpsells.map((u) => (
                 <div
@@ -506,10 +468,7 @@ function CheckoutContent() {
                 <span>{isIndia ? "Included" : "Calculated at checkout"}</span>
               </div>
               <div className="pt-space-xs border-t border-border-subtle flex justify-between items-baseline">
-                <div className="flex flex-col shrink-0">
-                  <span className="font-label-lg text-label-lg uppercase text-text-editorial font-bold">Total</span>
-                  <span className="font-label-sm text-[10px] uppercase text-text-muted">Payable ({currency})</span>
-                </div>
+                <span className="font-label-lg text-label-lg uppercase text-text-editorial font-bold">Total</span>
                 <span className="font-display-hero text-headline-md md:text-headline-lg lg:text-display-hero-mobile text-surface-tint font-bold shrink overflow-hidden text-ellipsis text-right leading-none">{formatMoney(price, currency)}</span>
               </div>
             </div>
