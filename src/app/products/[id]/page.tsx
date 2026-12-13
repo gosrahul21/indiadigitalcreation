@@ -7,6 +7,12 @@ import StickyBuyBar from "./components/StickyBuyBar";
 import ProductHeroGallery from "./components/ProductHeroGallery";
 import ProductViewTracker from "@/components/ProductViewTracker";
 import ProductDescription from "@/components/ProductDescription";
+import {
+  SUPPORT_EMAIL,
+  SUPPORT_MAILTO,
+  WHATSAPP_DISPLAY,
+  getWhatsAppSupportUrl,
+} from "@/lib/contact";
 
 export default async function ProductDetailPage({
   params,
@@ -182,6 +188,16 @@ export default async function ProductDetailPage({
                     >
                       Need Help? Contact Support
                     </Link>
+                    <a
+                      href={getWhatsAppSupportUrl(
+                        `Hi TrueMindLabs team, I have a question about ${product.title}.`
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-text-muted hover:text-primary-container transition-colors"
+                    >
+                      WhatsApp: {WHATSAPP_DISPLAY}
+                    </a>
                   </div>
                 </div>
 
@@ -223,7 +239,7 @@ export default async function ProductDetailPage({
                       Support
                     </span>
                     <span className="text-text-editorial font-bold">
-                      Direct Email
+                      Email &amp; WhatsApp
                     </span>
                   </div>
                 </div>
@@ -256,6 +272,17 @@ export default async function ProductDetailPage({
                 <Link href="/contact" className="hover:text-text-editorial transition-colors">
                   Contact Support
                 </Link>
+                <a
+                  href={getWhatsAppSupportUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-text-editorial transition-colors"
+                >
+                  WhatsApp: {WHATSAPP_DISPLAY}
+                </a>
+                <a href={SUPPORT_MAILTO} className="hover:text-text-editorial transition-colors">
+                  {SUPPORT_EMAIL}
+                </a>
               </div>
             </div>
           </footer>

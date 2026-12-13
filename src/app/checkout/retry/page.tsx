@@ -7,6 +7,12 @@ import Footer from "@/components/Footer";
 import Link from "next/link";
 // @ts-ignore
 import { load } from "@cashfreepayments/cashfree-js";
+import {
+  SUPPORT_EMAIL,
+  SUPPORT_MAILTO,
+  WHATSAPP_DISPLAY,
+  getWhatsAppSupportUrl,
+} from "@/lib/contact";
 
 function RetryContent() {
   const searchParams = useSearchParams();
@@ -87,6 +93,27 @@ function RetryContent() {
             Cancel Order
           </Link>
         </div>
+
+        <p className="mt-space-lg font-body-sm text-text-muted">
+          Need help with your payment?{" "}
+          <a
+            href={getWhatsAppSupportUrl(
+              orderId
+                ? `Hi TrueMindLabs team, I need help with payment for Order ${orderId}.`
+                : "Hi TrueMindLabs team, I need help with my payment."
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-text-editorial underline hover:text-surface-tint transition-colors"
+          >
+            WhatsApp {WHATSAPP_DISPLAY}
+          </a>{" "}
+          or email{" "}
+          <a href={SUPPORT_MAILTO} className="text-text-editorial underline hover:text-surface-tint transition-colors">
+            {SUPPORT_EMAIL}
+          </a>
+          .
+        </p>
       </div>
     </div>
   );

@@ -1,5 +1,11 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import {
+  SUPPORT_EMAIL,
+  SUPPORT_MAILTO,
+  WHATSAPP_DISPLAY,
+  getWhatsAppSupportUrl,
+} from "@/lib/contact";
 
 export const metadata = {
   title: 'Terms & Conditions | TrueMindLabs',
@@ -38,7 +44,20 @@ export default function TermsPage() {
 
             <h2 className="font-headline-sm text-text-editorial mt-8 mb-4">5. Contact Information</h2>
             <p className="font-body-md text-text-muted mb-4">
-              If you have any questions about these Terms, please contact us at support@truemindlabs.com.
+              If you have any questions about these Terms, please contact us at{" "}
+              <a href={SUPPORT_MAILTO} className="text-text-editorial underline hover:text-surface-tint transition-colors">
+                {SUPPORT_EMAIL}
+              </a>{" "}
+              or on WhatsApp at{" "}
+              <a
+                href={getWhatsAppSupportUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-text-editorial underline hover:text-surface-tint transition-colors"
+              >
+                {WHATSAPP_DISPLAY}
+              </a>
+              .
             </p>
           </div>
         </div>

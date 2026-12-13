@@ -1,5 +1,11 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import {
+  SUPPORT_EMAIL,
+  SUPPORT_MAILTO,
+  WHATSAPP_DISPLAY,
+  getWhatsAppSupportUrl,
+} from "@/lib/contact";
 
 export const metadata = {
   title: 'Contact Us | TrueMindLabs',
@@ -7,6 +13,10 @@ export const metadata = {
 };
 
 export default function ContactPage() {
+  const whatsappUrl = getWhatsAppSupportUrl(
+    "Hi TrueMindLabs team, I need help with an order or product."
+  );
+
   return (
     <>
       <Header />
@@ -20,11 +30,32 @@ export default function ContactPage() {
               Whether you have a question about our digital products, need help with an order, or just want to say hi, we're here for you.
             </p>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-space-lg">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-space-lg">
+              <div className="flex flex-col gap-2">
+                <h3 className="font-label-md uppercase tracking-wider text-surface-tint">WhatsApp Support</h3>
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-body-md font-bold text-text-editorial hover:text-surface-tint transition-colors"
+                >
+                  {WHATSAPP_DISPLAY}
+                </a>
+                <p className="font-body-sm text-text-muted">Quick help for payments, order IDs &amp; downloads.</p>
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1 inline-flex w-fit items-center gap-1.5 bg-surface-tint text-on-primary-fixed px-3 py-1.5 font-label-sm uppercase tracking-wider font-bold hover:bg-primary-container transition-colors"
+                >
+                  <span>Chat on WhatsApp</span>
+                </a>
+              </div>
+
               <div className="flex flex-col gap-2">
                 <h3 className="font-label-md uppercase tracking-wider text-surface-tint">Email Support</h3>
-                <a href="mailto:support@truemindlabs.com" className="font-body-md font-bold text-text-editorial hover:text-surface-tint transition-colors">
-                  support@truemindlabs.com
+                <a href={SUPPORT_MAILTO} className="font-body-md font-bold text-text-editorial hover:text-surface-tint transition-colors break-all">
+                  {SUPPORT_EMAIL}
                 </a>
                 <p className="font-body-sm text-text-muted">We typically reply within 24 hours.</p>
               </div>

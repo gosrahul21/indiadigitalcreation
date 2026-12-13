@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import PrintButton from "./PrintButton";
+import { SUPPORT_EMAIL, WHATSAPP_DISPLAY } from "@/lib/contact";
 
 export default async function InvoicePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -71,7 +72,8 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
             <p className="font-label-sm uppercase tracking-wider text-text-muted mb-space-xs border-b border-border-subtle pb-1 inline-block">Issued By</p>
             <p className="font-body-md font-bold mt-space-xs">TrueMindLabs</p>
             <p className="font-body-md text-text-muted">Bangalore, Karnataka</p>
-            <p className="font-body-md text-text-muted">contact@truemindlabs.com</p>
+            <p className="font-body-md text-text-muted">{SUPPORT_EMAIL}</p>
+            <p className="font-body-md text-text-muted">WhatsApp: {WHATSAPP_DISPLAY}</p>
           </div>
         </div>
 
@@ -126,7 +128,9 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
         {/* Footer */}
         <div className="text-center text-text-muted font-body-sm border-t border-border-subtle pt-space-lg">
           <p>Thank you for your purchase.</p>
-          <p className="mt-1">If you have any questions about this invoice, please contact support.</p>
+          <p className="mt-1">
+            If you have any questions about this invoice, please contact {SUPPORT_EMAIL} or WhatsApp {WHATSAPP_DISPLAY}.
+          </p>
         </div>
 
         {/* Print Button (Hidden when printing) */}

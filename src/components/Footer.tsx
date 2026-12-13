@@ -1,4 +1,10 @@
 import Link from "next/link";
+import {
+  SUPPORT_EMAIL,
+  SUPPORT_MAILTO,
+  WHATSAPP_DISPLAY,
+  getWhatsAppSupportUrl,
+} from "@/lib/contact";
 
 export default function Footer() {
   return (
@@ -30,6 +36,14 @@ export default function Footer() {
             <ul className="space-y-space-sm font-body-sm text-body-sm text-text-muted">
               <li className="hover:text-text-editorial transition-colors"><Link href="/refunds">Refunds & Cancellations</Link></li>
               <li className="hover:text-text-editorial transition-colors"><Link href="/terms">Terms & Conditions</Link></li>
+              <li className="hover:text-text-editorial transition-colors">
+                <a href={getWhatsAppSupportUrl()} target="_blank" rel="noopener noreferrer">
+                  WhatsApp: {WHATSAPP_DISPLAY}
+                </a>
+              </li>
+              <li className="hover:text-text-editorial transition-colors">
+                <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>
+              </li>
             </ul>
           </div>
           <div className="lg:col-span-3">

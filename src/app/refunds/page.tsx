@@ -1,5 +1,11 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import {
+  SUPPORT_EMAIL,
+  SUPPORT_MAILTO,
+  WHATSAPP_DISPLAY,
+  getWhatsAppSupportUrl,
+} from "@/lib/contact";
 
 export const metadata = {
   title: 'Refunds & Cancellations | TrueMindLabs',
@@ -36,7 +42,20 @@ export default function RefundsPage() {
 
             <h2 className="font-headline-sm text-text-editorial mt-8 mb-4">Requesting Support</h2>
             <p className="font-body-md text-text-muted mb-4">
-              If you experience any technical issues downloading or opening your purchased files, please reach out to us at <strong>support@truemindlabs.com</strong> within 7 days of your purchase. We are committed to ensuring you get access to the files you paid for.
+              If you experience any technical issues downloading or opening your purchased files, please reach out to us at{" "}
+              <a href={SUPPORT_MAILTO} className="font-bold text-text-editorial underline hover:text-surface-tint transition-colors">
+                {SUPPORT_EMAIL}
+              </a>{" "}
+              or message us on WhatsApp at{" "}
+              <a
+                href={getWhatsAppSupportUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-text-editorial underline hover:text-surface-tint transition-colors"
+              >
+                {WHATSAPP_DISPLAY}
+              </a>{" "}
+              within 7 days of your purchase. We are committed to ensuring you get access to the files you paid for.
             </p>
           </div>
         </div>
